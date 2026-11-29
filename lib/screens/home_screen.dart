@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,40 +9,6 @@ import '../widgets/ornament.dart';
 class HomeScreen extends StatelessWidget {
   final TableStore store;
   const HomeScreen(this.store, {super.key});
-
-  Future<void> _exit(BuildContext context) async {
-    if (!await confirmAction(
-          context,
-          'Leave the table?',
-          'Your current game is saved on this device.',
-          'Exit game',
-        ) ||
-        !context.mounted) {
-      return;
-    }
-    store.foreground(false);
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      await SystemNavigator.pop();
-    } else {
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => AlertDialog(
-          title: Text('Table closed', style: TableStyle.title(29)),
-          content: const Text(
-            'You can close this tab or return to the game room.',
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Return to game room'),
-            ),
-          ],
-        ),
-      );
-      store.foreground(true);
-    }
-  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -89,13 +54,6 @@ class HomeScreen extends StatelessWidget {
                           Icons.settings_outlined,
                           'Settings',
                           () => Navigator.pushNamed(context, '/settings'),
-                          onForest: true,
-                        ),
-                        const SizedBox(width: 6),
-                        RoundAction(
-                          Icons.logout_rounded,
-                          'Exit game',
-                          () => _exit(context),
                           onForest: true,
                         ),
                       ],

@@ -47,7 +47,7 @@ lib/
     game_rules.dart            Legal moves, captures, turn changes and wins
   screens/
     splash_screen.dart         Launch animation and loading
-    home_screen.dart           Game room, continue and exit
+    home_screen.dart           Game room, profile and settings
     setup_screen.dart          Player counts and names
     game_screen.dart           Input, animation sequencing and pause menu
     rules_screen.dart          Illustrated instructions
