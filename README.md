@@ -1,0 +1,89 @@
+# Chowka Bara
+
+An Android-first, offline Flutter game for two to four people sharing one device. The walnut board has numbered counters, brass-colored route markings and a lotus finish. The app includes an animated splash, game room, setup, game table, winner screen, illustrated rules and settings.
+
+## Run on Android
+
+The project was developed with Flutter 3.50.1 and Dart 3.14. Set up the Android SDK, enable USB debugging on a phone or start an emulator, then run these commands from the project root.
+
+```sh
+flutter doctor -v
+flutter pub get
+flutter devices
+flutter run -d <android-device-id>
+```
+
+Replace the device ID with the Android entry from `flutter devices`. On this Windows machine, Flutter is installed at `D:\flutter\bin\flutter.bat`. If Flutter is missing from PATH, use that executable in place of `flutter`.
+
+To build an installable APK, run `flutter build apk --release`. Its output is `build/app/outputs/flutter-apk/app-release.apk`. This first version uses the local debug signing key for test installations. Configure your release signing key in `android/app/build.gradle.kts` for store distribution.
+
+After installation, the Android game runs in airplane mode. Fonts, photography, wood texture, shell sounds and music are bundled in the app. Match and preference data stay on the device. Downloading development dependencies initially requires a connection.
+
+For a browser preview, use `flutter run -d chrome`. To serve a static build with the Flutter renderer included locally, use `flutter build web --release --no-web-resources-cdn` and serve `build/web` over HTTP.
+
+## Play a match
+
+1. Select **Play game**, choose two, three or four players, enter names and start. Empty names default to Player 1, Player 2 and so on.
+2. Select **Throw shells**. Each of four shells is independently mouth-up or mouth-down. One through four open mouths score 1 through 4. Four closed shells score 8.
+3. Tap a highlighted counter or its numbered token button. A throw of 1, 4 or 8 can enter a reserve token. Entry consumes the entire throw and places the token on its owner's crossed square. Pieces already on the board can move the full score.
+4. Follow the arrows for the active player's seat around the outer ring, into the inner ring, and toward the lotus. The four crossed edge squares and the lotus are safe. Tokens may share a square. Landing on an unsafe square returns every opposing token there to reserve.
+5. A capture, a 4 or an 8 grants one extra throw. A turn with no legal move passes immediately, including on bonus scores. An exact throw is required to finish. The first player to finish four tokens wins.
+
+Each route visits 16 outer cells, eight inner cells and the center. Two-player matches use opposite seats. This version allows entry to the inner ring before a player's first capture. The outer and inner circuit directions follow the five-square-board tradition described in the [Vidyaranya Kannada Kuta rules](https://www.vidyaranyakannadakuta.org/downloads/2013/olympiadrules/Chowka_Bhara_Rules.pdf).
+
+Use **Pause game** to see the rules, open settings, restart or return home. **Continue game** restores the saved turn, including an already-thrown set of shells. **View result** reopens a completed match. Restart keeps names and seats. Settings remember sound, music and haptic preferences. Classic walnut is the available theme.
+
+## Source layout
+
+```text
+lib/
+  main.dart                    App entry point, routes and lifecycle
+  models/
+    player.dart                Player and token models
+    game_state.dart            Immutable match snapshots and save validation
+  game_logic/
+    board_path.dart            Cell coordinates, seat rotations and safe squares
+    shell_throw.dart           Random shell orientations and scoring
+    game_rules.dart            Legal moves, captures, turn changes and wins
+  screens/
+    splash_screen.dart         Launch animation and loading
+    home_screen.dart           Game room, continue and exit
+    setup_screen.dart          Player counts and names
+    game_screen.dart           Input, animation sequencing and pause menu
+    rules_screen.dart          Illustrated instructions
+    settings_screen.dart       Audio, haptics, restart and theme
+    winner_screen.dart         Winner celebration and rematch
+  widgets/
+    wooden_board.dart          Board painting, reserve slots and token layout
+    shells.dart                Cowrie rendering and throw motion
+    ornament.dart              Lotus and brand mark
+    chrome.dart                Shared page layout, buttons and dialogs
+  services/
+    table_store.dart           Serialized local writes and preferences
+    table_audio.dart           Sound, looping music and vibration
+  utils/
+    style.dart                 Colors, typography and theme
+assets/
+  art/                         Home artwork and walnut texture
+  audio/                       Bundled sound effects and music loop
+  fonts/                       Offline fonts and licenses
+android/                       Android host and Gradle configuration
+web/                           Browser host and app icons
+test/                          Rule simulations and screen-flow tests
+```
+
+## Extending the game
+
+- **Change a house rule** in `game_rules.dart` or `shell_throw.dart`, then update the illustrated rules and corresponding tests. Board positions use route progress from 0 to 24, with −1 for reserve. Saved games carry a version number, so route or format changes can be migrated explicitly.
+- **Adjust the board** in `wooden_board.dart`. The board, highlights, touch targets and animation endpoints all use the same route data. `board_path.dart` defines the route once and rotates it for each seat.
+- **Change the visual identity** in `style.dart`, `ornament.dart` and `assets/art/`. The hero photograph is generated artwork. The playable board is rendered in Flutter.
+- **Tune movement or throw timing** in `game_screen.dart`. The controller saves the resolved roll or move before animating it. The rules engine has no Flutter or storage dependencies.
+
+## Verify
+
+```sh
+flutter analyze
+flutter test
+```
+
+The tests cover all 16 shell combinations, connected paths for every seat, safe and unsafe stacks, entry, bonus throws, overshoots, exact wins and save restoration. Seeded simulations play 30 complete matches. Widget tests exercise game setup, pausing, continuing a stored turn, the winning move and a rematch.
