@@ -58,7 +58,7 @@ class RulesScreen extends StatelessWidget {
               ),
               _Rule(
                 'Follow your route',
-                'Tap one highlighted token. Travel counterclockwise around the outer ring, turn into the inner ring just before your start, then travel clockwise toward the lotus.',
+                'Tap a highlighted token or its outlined destination square. Travel counterclockwise around the outer ring, turn into the inner ring just before your start, then travel clockwise toward the lotus.',
               ),
               _Rule(
                 'Capture and throw again',

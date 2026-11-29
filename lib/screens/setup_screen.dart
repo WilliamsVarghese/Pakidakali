@@ -5,7 +5,7 @@ import '../models/game_state.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
-import '../widgets/wooden_board.dart';
+import '../widgets/counter_disc.dart';
 
 class SetupScreen extends StatefulWidget {
   final TableStore store;
@@ -98,10 +98,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
-                        CounterDisc(
-                          size: 32,
-                          color: TableStyle.seats[seats[i]],
-                        ),
+                        CounterDisc(size: 32, seat: seats[i]),
                         const SizedBox(width: 13),
                         Expanded(
                           child: TextField(

@@ -9,7 +9,9 @@ import '../models/game_state.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
+import '../widgets/ornament.dart';
 import '../widgets/shells.dart';
+import '../widgets/counter_disc.dart';
 import '../widgets/wooden_board.dart';
 
 class GameScreen extends StatefulWidget {
@@ -193,6 +195,7 @@ class _GameScreenState extends State<GameScreen>
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
                     'Device storage is unavailable. Keep the app open to continue this match.',
+                    style: TextStyle(color: TableStyle.onForest),
                   ),
                 )
               : const SizedBox.shrink(),
@@ -207,17 +210,23 @@ class _GameScreenState extends State<GameScreen>
       child: PageShell(
         title: 'Game table',
         width: 1000,
+        onForest: true,
         back: pause,
-        action: RoundAction(Icons.pause_rounded, 'Pause game', pause),
+        action: RoundAction(
+          Icons.pause_rounded,
+          'Pause game',
+          pause,
+          onForest: true,
+        ),
         child: LayoutBuilder(
           builder: (context, box) {
-            final wide = box.maxWidth >= 740;
+            final viewport = MediaQuery.sizeOf(context);
+            final wide =
+                box.maxWidth >= 740 ||
+                (box.maxWidth >= 600 && viewport.width > viewport.height);
             final heading = Row(
               children: [
-                CounterDisc(
-                  size: 38,
-                  color: TableStyle.seats[shown.current.seat],
-                ),
+                CounterDisc(size: 38, seat: shown.current.seat),
                 const SizedBox(width: 11),
                 Expanded(
                   child: Column(
@@ -225,13 +234,16 @@ class _GameScreenState extends State<GameScreen>
                     children: [
                       Text(
                         'TURN ${shown.turn.toString().padLeft(2, '0')}',
-                        style: TableStyle.label(),
+                        style: TableStyle.label(TableStyle.gold),
                       ),
                       Text(
                         '${shown.current.name}’s turn',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TableStyle.title(wide ? 39 : 30),
+                        style: TableStyle.title(
+                          wide ? 39 : 30,
+                          TableStyle.onForest,
+                        ),
                       ),
                     ],
                   ),
@@ -284,13 +296,26 @@ class _ThrowPanel extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(19),
     decoration: BoxDecoration(
-      color: TableStyle.deep,
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xff214b3d), TableStyle.deep],
+      ),
+      border: Border.all(color: const Color(0xff65705a)),
       borderRadius: BorderRadius.circular(19),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('COWRIE THROW', style: TableStyle.label(TableStyle.gold)),
+        Row(
+          children: [
+            Text('COWRIE THROW', style: TableStyle.label(TableStyle.gold)),
+            const SizedBox(width: 12),
+            const Expanded(child: Divider(color: Color(0x4dbb9c68))),
+            const SizedBox(width: 8),
+            const Rosette(size: 19, color: Color(0xffc9aa74)),
+          ],
+        ),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -337,10 +362,7 @@ class _ThrowPanel extends StatelessWidget {
                 ActionChip(
                   onPressed: busy ? null : () => onMove(id),
                   backgroundColor: TableStyle.paper,
-                  avatar: CounterDisc(
-                    size: 18,
-                    color: TableStyle.seats[game.current.seat],
-                  ),
+                  avatar: CounterDisc(size: 18, seat: game.current.seat),
                   label: Text('Token ${id + 1}'),
                 ),
             ],
@@ -354,19 +376,25 @@ class _Players extends StatelessWidget {
   final GameState game;
   const _Players(this.game);
   @override
-  Widget build(BuildContext context) => PaperCard(
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: TableStyle.deep,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: TableStyle.forestLine),
+    ),
     padding: const EdgeInsets.fromLTRB(16, 15, 16, 8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('PLAYERS', style: TableStyle.label()),
+        Text('PLAYERS', style: TableStyle.label(TableStyle.gold)),
         const SizedBox(height: 7),
         for (final player in game.players)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
-                CounterDisc(size: 24, color: TableStyle.seats[player.seat]),
+                CounterDisc(size: 24, seat: player.seat),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -374,6 +402,7 @@ class _Players extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
+                      color: TableStyle.onForest,
                       fontWeight: player.seat == game.current.seat
                           ? FontWeight.bold
                           : FontWeight.normal,
@@ -382,7 +411,10 @@ class _Players extends StatelessWidget {
                 ),
                 Text(
                   '${player.finishedCount}/4 finished',
-                  style: const TextStyle(fontSize: 13, color: TableStyle.muted),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: TableStyle.mutedOnForest,
+                  ),
                 ),
               ],
             ),

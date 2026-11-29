@@ -5,15 +5,18 @@ abstract final class TableStyle {
   static const card = Color(0xfffffcf4);
   static const forest = Color(0xff163e35);
   static const deep = Color(0xff102f29);
+  static const onForest = Color(0xfffcf4e3);
+  static const mutedOnForest = Color(0xffcbd6c6);
+  static const forestLine = Color(0xff597668);
   static const text = Color(0xff263b32);
   static const muted = Color(0xff626d61);
   static const gold = Color(0xffe3bf7c);
   static const line = Color(0xffdcd9cc);
   static const seats = [
-    Color(0xffc34e43),
-    Color(0xff328567),
-    Color(0xff3679a8),
-    Color(0xffd29a30),
+    Color(0xffbd382f),
+    Color(0xff187d59),
+    Color(0xff286eb1),
+    Color(0xffdba329),
   ];
   static const seatNames = ['Vermilion', 'Jade', 'Indigo', 'Marigold'];
 

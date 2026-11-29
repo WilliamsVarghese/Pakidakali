@@ -6,7 +6,7 @@ import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
 import '../widgets/ornament.dart';
-import '../widgets/wooden_board.dart';
+import '../widgets/counter_disc.dart';
 
 class WinnerScreen extends StatelessWidget {
   final TableStore store;
@@ -61,11 +61,7 @@ class WinnerScreen extends StatelessWidget {
                 for (var i = 1; i <= 4; i++)
                   Padding(
                     padding: const EdgeInsets.all(4),
-                    child: CounterDisc(
-                      size: 34,
-                      color: TableStyle.seats[player.seat],
-                      number: i,
-                    ),
+                    child: CounterDisc(size: 34, seat: player.seat, number: i),
                   ),
               ],
             ),

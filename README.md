@@ -1,6 +1,6 @@
 # Chowka Bara
 
-An Android-first, offline Flutter game for two to four people sharing one device. The walnut board has numbered counters, brass-colored route markings and a lotus finish. The app includes an animated splash, game room, setup, game table, winner screen, illustrated rules and settings.
+An Android-first, offline Flutter game for two to four people sharing one device. The playing surface shows the reference wooden board from directly above. Four reserve areas sit around its square brass grid on a forest-green game screen. The app includes an animated splash, game room, setup, game table, winner screen, illustrated rules and settings.
 
 ## Run on Android
 
@@ -25,8 +25,8 @@ For a browser preview, use `flutter run -d chrome`. To serve a static build with
 
 1. Select **Play game**, choose two, three or four players, enter names and start. Empty names default to Player 1, Player 2 and so on.
 2. Select **Throw shells**. Each of four shells is independently mouth-up or mouth-down. One through four open mouths score 1 through 4. Four closed shells score 8.
-3. Tap a highlighted counter or its numbered token button. A throw of 1, 4 or 8 can enter a reserve token. Entry consumes the entire throw and places the token on its owner's crossed square. Pieces already on the board can move the full score.
-4. Follow the arrows for the active player's seat around the outer ring, into the inner ring, and toward the lotus. The four crossed edge squares and the lotus are safe. Tokens may share a square. Landing on an unsafe square returns every opposing token there to reserve.
+3. Tap a highlighted counter, its illuminated destination square or its numbered token button. A throw of 1, 4 or 8 can enter a reserve token. Entry consumes the entire throw and places the token on its owner's crossed square. Pieces already on the board can move the full score.
+4. When a choice is available, small arrows show the available steps around the outer ring, into the inner ring, and toward the lotus. The four crossed edge squares and the lotus are safe. Tokens may share a square. Landing on an unsafe square returns every opposing token there to reserve.
 5. A capture, a 4 or an 8 grants one extra throw. A turn with no legal move passes immediately, including on bonus scores. An exact throw is required to finish. The first player to finish four tokens wins.
 
 Each route visits 16 outer cells, eight inner cells and the center. Two-player matches use opposite seats. This version allows entry to the inner ring before a player's first capture. The outer and inner circuit directions follow the five-square-board tradition described in the [Vidyaranya Kannada Kuta rules](https://www.vidyaranyakannadakuta.org/downloads/2013/olympiadrules/Chowka_Bhara_Rules.pdf).
@@ -54,7 +54,11 @@ lib/
     settings_screen.dart       Audio, haptics, restart and theme
     winner_screen.dart         Winner celebration and rematch
   widgets/
-    wooden_board.dart          Board painting, reserve slots and token layout
+    wooden_board.dart          Board geometry, token layout and interactions
+    photo_board_geometry.dart  Square cells, hit targets and symmetric reserves
+    board_surface.dart          Maps the photographed wood to the upright grid
+    board_finish.dart          Projected move arrows and destination outlines
+    counter_disc.dart          Transparent wood pieces and selection rings
     shells.dart                Cowrie rendering and throw motion
     ornament.dart              Lotus and brand mark
     chrome.dart                Shared page layout, buttons and dialogs
@@ -64,7 +68,7 @@ lib/
   utils/
     style.dart                 Colors, typography and theme
 assets/
-  art/                         Home artwork and walnut texture
+  art/                         Home and playing-table artwork, counters and texture
   audio/                       Bundled sound effects and music loop
   fonts/                       Offline fonts and licenses
 android/                       Android host and Gradle configuration
@@ -75,8 +79,8 @@ test/                          Rule simulations and screen-flow tests
 ## Extending the game
 
 - **Change a house rule** in `game_rules.dart` or `shell_throw.dart`, then update the illustrated rules and corresponding tests. Board positions use route progress from 0 to 24, with −1 for reserve. Saved games carry a version number, so route or format changes can be migrated explicitly.
-- **Adjust the board** in `wooden_board.dart`. The board, highlights, touch targets and animation endpoints all use the same route data. `board_path.dart` defines the route once and rotates it for each seat.
-- **Change the visual identity** in `style.dart`, `ornament.dart` and `assets/art/`. The hero photograph is generated artwork. The playable board is rendered in Flutter.
+- **Adjust the board** in `photo_board_geometry.dart` to change the square grid and reserve layout. `board_surface.dart` maps the original wood and inlay from `assets/art/playing-table.jpg` into those cells. `wooden_board.dart` uses the same mapping for stacked counters, tap targets, move hints and animation endpoints. `board_path.dart` defines the route once and rotates it for each seat.
+- **Change the visual identity** in `style.dart`, `ornament.dart` and `assets/art/`. The home illustration and playable wood come from the same scene. Flutter draws the square board face, move hints and counters on the forest-green game screen.
 - **Tune movement or throw timing** in `game_screen.dart`. The controller saves the resolved roll or move before animating it. The rules engine has no Flutter or storage dependencies.
 
 ## Verify
