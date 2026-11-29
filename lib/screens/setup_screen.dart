@@ -17,7 +17,10 @@ class SetupScreen extends StatefulWidget {
 class _SetupScreenState extends State<SetupScreen> {
   int count = 2;
   bool starting = false;
-  final names = List.generate(4, (_) => TextEditingController());
+  late final names = List.generate(
+    4,
+    (i) => TextEditingController(text: i == 0 ? widget.store.profileName : ''),
+  );
   @override
   void dispose() {
     for (final c in names) {

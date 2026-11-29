@@ -25,13 +25,13 @@ For a browser preview, use `flutter run -d chrome`. To serve a static build with
 
 1. Select **Play game**, choose two, three or four players, enter names and start. Empty names default to Player 1, Player 2 and so on.
 2. Select **Throw shells**. Each of four shells is independently mouth-up or mouth-down. One through four open mouths score 1 through 4. Four closed shells score 8.
-3. Tap a highlighted counter, its illuminated destination square or its numbered token button. A throw of 1, 4 or 8 can enter a reserve token. Entry consumes the entire throw and places the token on its owner's crossed square. Pieces already on the board can move the full score.
+3. Tap a highlighted counter or its illuminated destination square. A throw of 1, 4 or 8 can enter a reserve token. Entry consumes the entire throw and places the token on its owner's crossed square. Pieces already on the board can move the full score.
 4. When a choice is available, small arrows show the available steps around the outer ring, into the inner ring, and toward the lotus. The four crossed edge squares and the lotus are safe. Tokens may share a square. Landing on an unsafe square returns every opposing token there to reserve.
 5. A capture, a 4 or an 8 grants one extra throw. A turn with no legal move passes immediately, including on bonus scores. An exact throw is required to finish. The first player to finish four tokens wins.
 
 Each route visits 16 outer cells, eight inner cells and the center. Two-player matches use opposite seats. This version allows entry to the inner ring before a player's first capture. The outer and inner circuit directions follow the five-square-board tradition described in the [Vidyaranya Kannada Kuta rules](https://www.vidyaranyakannadakuta.org/downloads/2013/olympiadrules/Chowka_Bhara_Rules.pdf).
 
-Use **Pause game** to see the rules, open settings, restart or return home. **Continue game** restores the saved turn, including an already-thrown set of shells. **View result** reopens a completed match. Restart keeps names and seats. Settings remember sound, music and haptic preferences. Classic walnut is the available theme.
+Use the gear on the home screen or game table for settings and rules. The back arrow on the table opens the pause menu. The home profile saves a display name locally and fills the first seat in new games. **Continue game** restores the saved turn, including an already-thrown set of shells. **View result** reopens a completed match. Restart keeps names and seats. Settings remember sound, music and haptic preferences. Classic walnut is the available theme.
 
 ## Source layout
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/rules_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/setup_screen.dart';
@@ -68,6 +69,7 @@ class _ChowkaBaraAppState extends State<ChowkaBaraApp>
       home: SplashScreen(store),
       routes: {
         '/home': (_) => HomeScreen(store),
+        '/profile': (_) => ProfileScreen(store),
         '/setup': (_) => SetupScreen(store),
         '/game': (_) =>
             store.canContinue ? GameScreen(store) : HomeScreen(store),

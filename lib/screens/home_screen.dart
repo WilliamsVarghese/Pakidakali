@@ -48,207 +48,144 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
-    builder: (context, _) {
-      return Scaffold(
+    builder: (context, _) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: TableStyle.deep,
+      ),
+      child: Scaffold(
+        backgroundColor: TableStyle.deep,
         body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final narrow = box.maxWidth < 720;
-              final pad = box.maxWidth < 480 ? 16.0 : 32.0;
-              return SingleChildScrollView(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1190),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: pad),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: narrow ? 14 : 23,
-                            ),
-                            child: Row(
-                              children: [
-                                const Expanded(
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Brand(),
-                                    ),
-                                  ),
-                                ),
-                                RoundAction(
-                                  store.sound
-                                      ? Icons.volume_up_outlined
-                                      : Icons.volume_off_outlined,
-                                  store.sound ? 'Mute sound' : 'Enable sound',
-                                  () => store.settings(newSound: !store.sound),
-                                ),
-                                const SizedBox(width: 8),
-                                RoundAction(
-                                  Icons.logout_rounded,
-                                  'Exit game',
-                                  () => _exit(context),
-                                ),
-                              ],
-                            ),
+          child: Column(
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1190),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        RoundAction(
+                          Icons.person_outline_rounded,
+                          'Player profile',
+                          () => Navigator.pushNamed(context, '/profile'),
+                          onForest: true,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            store.profileName.isEmpty
+                                ? 'Player profile'
+                                : store.profileName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TableStyle.title(24, TableStyle.onForest),
                           ),
-                          const Divider(height: 1, color: TableStyle.line),
-                          SizedBox(height: narrow ? 22 : 31),
-                          Row(
-                            children: [
-                              Container(
-                                width: 23,
-                                height: 2,
-                                color: const Color(0xff9f7c46),
-                              ),
-                              const SizedBox(width: 10),
-                              Text('GAME ROOM', style: TableStyle.label()),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              narrow ? 20 : 26,
-                            ),
-                            child: ColoredBox(
-                              color: TableStyle.deep,
-                              child: narrow
-                                  ? Column(
-                                      children: [
-                                        AspectRatio(
-                                          aspectRatio: 1.55,
-                                          child: _HeroArt(narrow: true),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            24,
-                                            12,
-                                            24,
-                                            25,
-                                          ),
-                                          child: _HeroCopy(store, narrow: true),
-                                        ),
-                                      ],
-                                    )
-                                  : IntrinsicHeight(
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          Expanded(
-                                            flex: 10,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                    43,
-                                                    43,
-                                                    10,
-                                                    43,
-                                                  ),
-                                              child: _HeroCopy(
-                                                store,
-                                                narrow: false,
-                                              ),
-                                            ),
-                                          ),
-                                          const Expanded(
-                                            flex: 11,
-                                            child: _HeroArt(narrow: false),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          SizedBox(height: narrow ? 15 : 22),
-                          LayoutBuilder(
-                            builder: (context, area) {
-                              final cards = [
-                                _MenuCard(
-                                  icon: Icons.menu_book_rounded,
-                                  title: 'How to play',
-                                  detail: 'Shells, safe squares & captures',
-                                  onTap: () =>
-                                      Navigator.pushNamed(context, '/rules'),
-                                ),
-                                _MenuCard(
-                                  icon: Icons.tune_rounded,
-                                  title: 'Settings',
-                                  detail: 'Sound, music & table preferences',
-                                  onTap: () =>
-                                      Navigator.pushNamed(context, '/settings'),
-                                ),
-                              ];
-                              return area.maxWidth < 620
-                                  ? Column(
-                                      children: [
-                                        cards[0],
-                                        const SizedBox(height: 10),
-                                        cards[1],
-                                      ],
-                                    )
-                                  : Row(
-                                      children: [
-                                        Expanded(child: cards[0]),
-                                        const SizedBox(width: 16),
-                                        Expanded(child: cards[1]),
-                                      ],
-                                    );
-                            },
-                          ),
-                          if (store.saveFailed)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 12),
-                              child: Text(
-                                'Device storage is unavailable. This session may not be saved.',
-                              ),
-                            ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 23),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.offline_pin_outlined,
-                                  size: 15,
-                                  color: TableStyle.muted,
-                                ),
-                                const SizedBox(width: 7),
-                                Text(
-                                  'Offline play',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: TableStyle.muted,
-                                  ),
-                                ),
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  child: Text('·'),
-                                ),
-                                const Text(
-                                  'One device',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: TableStyle.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        RoundAction(
+                          Icons.settings_outlined,
+                          'Settings',
+                          () => Navigator.pushNamed(context, '/settings'),
+                          onForest: true,
+                        ),
+                        const SizedBox(width: 6),
+                        RoundAction(
+                          Icons.logout_rounded,
+                          'Exit game',
+                          () => _exit(context),
+                          onForest: true,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              );
-            },
+              ),
+              const Divider(height: 1, color: TableStyle.forestLine),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final narrow = box.maxWidth < 720;
+                    return SingleChildScrollView(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1190),
+                          child: Column(
+                            children: [
+                              if (narrow) ...[
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: (box.maxHeight * .55)
+                                      .clamp(210.0, 490.0)
+                                      .toDouble(),
+                                  child: const _HeroArt(narrow: true),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    24,
+                                    14,
+                                    24,
+                                    30,
+                                  ),
+                                  child: _HeroCopy(store, narrow: true),
+                                ),
+                              ] else
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: box.maxHeight
+                                        .clamp(460.0, 780.0)
+                                        .toDouble(),
+                                  ),
+                                  child: IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Expanded(
+                                          flex: 9,
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 38,
+                                            ),
+                                            child: _HeroCopy(
+                                              store,
+                                              narrow: false,
+                                            ),
+                                          ),
+                                        ),
+                                        const Expanded(
+                                          flex: 12,
+                                          child: _HeroArt(narrow: false),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              if (store.saveFailed)
+                                const Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: Text(
+                                    'Device storage is unavailable. This session may not be saved.',
+                                    style: TextStyle(
+                                      color: TableStyle.onForest,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
-      );
-    },
+      ),
+    ),
   );
 }
 
@@ -375,67 +312,5 @@ class _HeroCopy extends StatelessWidget {
         ],
       ),
     ],
-  );
-}
-
-class _MenuCard extends StatelessWidget {
-  final IconData icon;
-  final String title, detail;
-  final VoidCallback onTap;
-  const _MenuCard({
-    required this.icon,
-    required this.title,
-    required this.detail,
-    required this.onTap,
-  });
-  @override
-  Widget build(BuildContext context) => Material(
-    color: TableStyle.card,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: TableStyle.line),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Row(
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: const Color(0xffe9ecdf),
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(icon, color: TableStyle.forest, size: 23),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TableStyle.title(24)),
-                  const SizedBox(height: 4),
-                  Text(
-                    detail,
-                    style: const TextStyle(
-                      color: TableStyle.muted,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: TableStyle.muted,
-              size: 20,
-            ),
-          ],
-        ),
-      ),
-    ),
   );
 }

@@ -34,7 +34,7 @@ class TableButton extends StatelessWidget {
 class RoundAction extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool onForest;
   const RoundAction(
     this.icon,
@@ -158,15 +158,17 @@ class PaperCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(20),
   });
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: padding,
-    decoration: BoxDecoration(
-      color: TableStyle.card,
+  Widget build(BuildContext context) => Material(
+    color: TableStyle.card,
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: TableStyle.line),
+      side: const BorderSide(color: TableStyle.line),
     ),
-    child: child,
+    clipBehavior: Clip.antiAlias,
+    child: SizedBox(
+      width: double.infinity,
+      child: Padding(padding: padding, child: child),
+    ),
   );
 }
 

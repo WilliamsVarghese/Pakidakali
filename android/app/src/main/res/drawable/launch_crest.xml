@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="240dp" android:viewportWidth="240" android:viewportHeight="240">
+    <path android:fillColor="#4C301F" android:strokeColor="#E3BF7C" android:strokeWidth="4"
+        android:pathData="M120,49a71,71 0,1 0,0 142a71,71 0,1 0,0 -142z" />
+    <path android:strokeColor="#B99C66" android:strokeWidth="1.5"
+        android:pathData="M120,57a63,63 0,1 0,0 126a63,63 0,1 0,0 -126z" />
+    <group android:rotation="0" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <group android:rotation="45" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <group android:rotation="90" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <group android:rotation="135" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <group android:rotation="180" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <group android:rotation="225" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <group android:rotation="270" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <group android:rotation="315" android:pivotX="120" android:pivotY="120">
+        <path android:strokeColor="#FFD891" android:strokeWidth="3" android:strokeLineJoin="round"
+            android:pathData="M120,110Q106,97 120,77Q134,97 120,110Z" />
+    </group>
+    <path android:fillColor="#FFD891" android:pathData="M120,115a5,5 0,1 0,0 10a5,5 0,1 0,0 -10z" />
+</vector>

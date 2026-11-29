@@ -179,15 +179,7 @@ class _GameScreenState extends State<GameScreen>
     final controls = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ThrowPanel(
-          game: shown,
-          spin: spin,
-          busy: busy,
-          onRoll: roll,
-          onMove: move,
-        ),
-        const SizedBox(height: 13),
-        _Players(shown),
+        _ThrowPanel(game: shown, spin: spin, busy: busy, onRoll: roll),
         ListenableBuilder(
           listenable: widget.store,
           builder: (ctx, _) => widget.store.saveFailed
@@ -213,9 +205,9 @@ class _GameScreenState extends State<GameScreen>
         onForest: true,
         back: pause,
         action: RoundAction(
-          Icons.pause_rounded,
-          'Pause game',
-          pause,
+          Icons.settings_outlined,
+          'Settings',
+          busy ? null : () => Navigator.pushNamed(context, '/settings'),
           onForest: true,
         ),
         child: LayoutBuilder(
@@ -283,13 +275,11 @@ class _ThrowPanel extends StatelessWidget {
   final Animation<double> spin;
   final bool busy;
   final VoidCallback onRoll;
-  final ValueChanged<int> onMove;
   const _ThrowPanel({
     required this.game,
     required this.spin,
     required this.busy,
     required this.onRoll,
-    required this.onMove,
   });
   @override
   Widget build(BuildContext context) => Container(
@@ -334,16 +324,16 @@ class _ThrowPanel extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 7),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            game.message,
-            style: const TextStyle(color: Color(0xffe6e8dc), height: 1.4),
+        if (!game.choosing) ...[
+          const SizedBox(height: 7),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              game.message,
+              style: const TextStyle(color: Color(0xffe6e8dc), height: 1.4),
+            ),
           ),
-        ),
-        const SizedBox(height: 14),
-        if (!game.choosing)
+          const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             child: TableButton(
@@ -352,73 +342,8 @@ class _ThrowPanel extends StatelessWidget {
               busy ? null : onRoll,
               gold: true,
             ),
-          )
-        else
-          Wrap(
-            spacing: 6,
-            runSpacing: 5,
-            children: [
-              for (final id in GameRules.legalTokens(game))
-                ActionChip(
-                  onPressed: busy ? null : () => onMove(id),
-                  backgroundColor: TableStyle.paper,
-                  avatar: CounterDisc(size: 18, seat: game.current.seat),
-                  label: Text('Token ${id + 1}'),
-                ),
-            ],
           ),
-      ],
-    ),
-  );
-}
-
-class _Players extends StatelessWidget {
-  final GameState game;
-  const _Players(this.game);
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    decoration: BoxDecoration(
-      color: TableStyle.deep,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: TableStyle.forestLine),
-    ),
-    padding: const EdgeInsets.fromLTRB(16, 15, 16, 8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('PLAYERS', style: TableStyle.label(TableStyle.gold)),
-        const SizedBox(height: 7),
-        for (final player in game.players)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                CounterDisc(size: 24, seat: player.seat),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    player.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: TableStyle.onForest,
-                      fontWeight: player.seat == game.current.seat
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${player.finishedCount}/4 finished',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: TableStyle.mutedOnForest,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        ],
       ],
     ),
   );

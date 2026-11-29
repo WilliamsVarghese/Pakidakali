@@ -43,6 +43,33 @@ Future<void> tapText(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('home profile persists and supplies the first seat', (
+    tester,
+  ) async {
+    await launch(tester, const Size(360, 780));
+    expect(find.text('How to play'), findsNothing);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'How to play');
+    expect(find.text('A race to the lotus'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byTooltip('Player profile'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Riya');
+    await tapText(tester, 'Save profile');
+    expect(find.text('Riya'), findsOneWidget);
+    final reloaded = TableStore();
+    await reloaded.load();
+    expect(reloaded.profileName, 'Riya');
+    await tapText(tester, 'Play game');
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+      'Riya',
+    );
+  });
   testWidgets(
     'phone starts a named three-player game and resumes after pausing',
     (tester) async {
@@ -56,7 +83,13 @@ void main() {
       await tapText(tester, 'Throw shells');
       expect(store.game!.lastThrow, isNotNull);
       final saved = store.game!.toJson();
-      await tester.tap(find.byTooltip('Pause game'));
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Table preferences'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(store.game!.toJson(), saved);
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Return to home');
       await tapText(tester, 'Continue game');
@@ -80,7 +113,10 @@ void main() {
       final pending = GameRules.throwShells(near, ShellThrow(1));
       final store = await launch(tester, const Size(1100, 820), game: pending);
       await tapText(tester, 'Continue game');
-      await tapText(tester, 'Token 1');
+      expect(find.byType(ActionChip), findsNothing);
+      final token = find.byKey(const ValueKey('piece-0-0'));
+      await tester.ensureVisible(token);
+      await tester.tap(token);
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 170));
       }

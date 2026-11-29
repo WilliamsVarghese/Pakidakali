@@ -11,6 +11,7 @@ class TableStore extends ChangeNotifier {
   final audio = TableAudio();
   final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
   GameState? game;
+  String profileName = '';
   bool sound = true, music = false, vibration = true;
   bool saveFailed = false;
   bool _foreground = true;
@@ -18,6 +19,7 @@ class TableStore extends ChangeNotifier {
 
   Future<void> load() async {
     try {
+      profileName = await _prefs.getString('profile.name') ?? '';
       final settings = await _prefs.getString('settings.v1');
       if (settings != null) {
         final values = jsonDecode(settings) as Map;
@@ -65,6 +67,12 @@ class TableStore extends ChangeNotifier {
       }
     });
     return _writes;
+  }
+
+  Future<void> saveProfile(String name) {
+    profileName = name.trim();
+    notifyListeners();
+    return _persist('profile.name', profileName);
   }
 
   Future<void> save(GameState next) {

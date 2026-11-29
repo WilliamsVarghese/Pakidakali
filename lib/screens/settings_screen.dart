@@ -69,6 +69,16 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          PaperCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('How to play'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.pushNamed(context, '/rules'),
+            ),
+          ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: store.canContinue
