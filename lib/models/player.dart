@@ -13,23 +13,34 @@ class GameToken {
 class Player {
   final String name;
   final int seat;
+  final bool isComputer;
   final List<GameToken> tokens;
-  Player(this.name, this.seat, Iterable<GameToken> tokens)
-    : tokens = List.unmodifiable(tokens);
+  Player(
+    this.name,
+    this.seat,
+    Iterable<GameToken> tokens, {
+    this.isComputer = false,
+  }) : tokens = List.unmodifiable(tokens);
 
-  factory Player.start(String name, int seat) =>
-      Player(name, seat, List.generate(4, (id) => GameToken(id)));
+  factory Player.start(String name, int seat, {bool isComputer = false}) =>
+      Player(
+        name,
+        seat,
+        List.generate(4, (id) => GameToken(id)),
+        isComputer: isComputer,
+      );
 
   int get finishedCount => tokens.where((token) => token.finished).length;
 
   Player withPositions(Map<int, int> changed) => Player(name, seat, [
     for (final token in tokens)
       GameToken(token.id, changed[token.id] ?? token.progress),
-  ]);
+  ], isComputer: isComputer);
 
   Map<String, dynamic> toJson() => {
     'name': name,
     'seat': seat,
+    if (isComputer) 'computer': true,
     'positions': tokens.map((t) => t.progress).toList(),
   };
 }

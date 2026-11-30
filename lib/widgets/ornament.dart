@@ -66,7 +66,7 @@ class Brand extends StatelessWidget {
         child: const Rosette(size: 29),
       ),
       const SizedBox(width: 11),
-      Text('Chowka Bara', style: TableStyle.title(25)),
+      Text('Pakidakali', style: TableStyle.title(25)),
     ],
   );
 }

@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../game_logic/board_path.dart';
 import '../game_logic/game_rules.dart';
 import '../models/game_state.dart';
-import '../utils/style.dart';
 import 'board_surface.dart';
 import 'counter_disc.dart';
 import 'photo_board_geometry.dart';
@@ -147,45 +146,42 @@ class WoodenBoard extends StatelessWidget {
               );
             }
           }
-          return ColoredBox(
-            color: TableStyle.forest,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    excludeFromSemantics: true,
-                    onTapUp: destinations.isEmpty
-                        ? null
-                        : (details) {
-                            final at = details.localPosition / side;
-                            for (final entry in destinations.entries) {
-                              if (PhotoBoardGeometry.bounds(entry.key)
-                                  .contains(at)) {
-                                onToken!(entry.value);
-                                return;
-                              }
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  excludeFromSemantics: true,
+                  onTapUp: destinations.isEmpty
+                      ? null
+                      : (details) {
+                          final at = details.localPosition / side;
+                          for (final entry in destinations.entries) {
+                            if (PhotoBoardGeometry.bounds(entry.key)
+                                .contains(at)) {
+                              onToken!(entry.value);
+                              return;
                             }
-                          },
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        const BoardSurface(),
-                        if (destinations.isNotEmpty)
-                          IgnorePointer(
-                            child: CustomPaint(
-                              painter: _MoveHints(
-                                destinations.keys.toSet(),
-                                steps,
-                              ),
+                          }
+                        },
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const BoardSurface(),
+                      if (destinations.isNotEmpty)
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: _MoveHints(
+                              destinations.keys.toSet(),
+                              steps,
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
-                ...pieces,
-              ],
-            ),
+              ),
+              ...pieces,
+            ],
           );
         },
       ),

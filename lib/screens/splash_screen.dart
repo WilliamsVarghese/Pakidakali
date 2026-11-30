@@ -7,7 +7,8 @@ import '../widgets/launch_crest.dart';
 
 class SplashScreen extends StatefulWidget {
   final TableStore store;
-  const SplashScreen(this.store, {super.key});
+  final String destination;
+  const SplashScreen(this.store, {super.key, this.destination = '/'});
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
@@ -37,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _open() async {
-    // Restore the local table during the reveal, including a pending shell throw.
+    // Load preferences and migrate any completed result during the reveal.
     try {
       await Future.wait([widget.store.load(), _reveal.forward().orCancel]);
     } on TickerCanceled {
@@ -47,7 +48,20 @@ class _SplashScreenState extends State<SplashScreen>
     widget.store.foreground(
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
     );
-    Navigator.pushReplacementNamed(context, '/home');
+    final nav = Navigator.of(context);
+    nav.pushNamedAndRemoveUntil('/home', (_) => false);
+    const pages = {
+      '/profile',
+      '/settings',
+      '/rules',
+      '/modes',
+      '/setup',
+      '/computer',
+    };
+    if (pages.contains(widget.destination) ||
+        (widget.destination == '/winner' && widget.store.lastResult != null)) {
+      nav.pushNamed(widget.destination);
+    }
   }
 
   @override
@@ -104,7 +118,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   ),
                                   SizedBox(height: compact ? 14 : 26),
                                   Text(
-                                    'CHOWKA BARA',
+                                    'PAKIDAKALI',
                                     style: TableStyle.title(
                                       46,
                                       TableStyle.onForest,
@@ -122,11 +136,19 @@ class _SplashScreenState extends State<SplashScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SizedBox(
-                                width: 118,
-                                height: 2,
+                              Container(
+                                width: 208,
+                                height: 16,
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  color: TableStyle.deep,
+                                  border: Border.all(
+                                    color: const Color(0xffb49961),
+                                  ),
+                                ),
                                 child: ExcludeSemantics(
                                   child: LinearProgressIndicator(
+                                    borderRadius: BorderRadius.zero,
                                     value: reduced ? 1 : null,
                                     color: TableStyle.gold,
                                     backgroundColor: const Color(0xff476054),

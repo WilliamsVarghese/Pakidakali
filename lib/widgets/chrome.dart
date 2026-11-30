@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/style.dart';
 import 'ornament.dart';
+import 'table_backdrop.dart';
 
 class TableButton extends StatelessWidget {
   final String text;
@@ -78,64 +79,77 @@ class PageShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final page = Scaffold(
       backgroundColor: onForest ? TableStyle.forest : null,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: onForest ? TableStyle.forestLine : TableStyle.line,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1180),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (onForest) const Positioned.fill(child: TableBackdrop()),
+          SafeArea(
+            child: Column(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: onForest
+                            ? TableStyle.forestLine
+                            : TableStyle.line,
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        RoundAction(
-                          Icons.arrow_back_rounded,
-                          'Back',
-                          back ?? () => Navigator.pop(context),
-                          onForest: onForest,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1180),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: TableStyle.title(
-                              24,
-                              onForest ? TableStyle.onForest : TableStyle.text,
+                        child: Row(
+                          children: [
+                            RoundAction(
+                              Icons.arrow_back_rounded,
+                              'Back',
+                              back ?? () => Navigator.pop(context),
+                              onForest: onForest,
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                title,
+                                style: TableStyle.title(
+                                  24,
+                                  onForest
+                                      ? TableStyle.onForest
+                                      : TableStyle.text,
+                                ),
+                              ),
+                            ),
+                            action ??
+                                const Rosette(
+                                  size: 29,
+                                  color: Color(0xff987344),
+                                ),
+                          ],
                         ),
-                        action ??
-                            const Rosette(size: 29, color: Color(0xff987344)),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 24, 18, 32),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: width),
-                    child: child,
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 24, 18, 32),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: width),
+                        child: child,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
     if (!onForest) return page;
@@ -200,3 +214,6 @@ Future<bool> confirmAction(
 void openGame(BuildContext context) =>
     Navigator.of(context)
         .pushNamedAndRemoveUntil('/game', ModalRoute.withName('/home'));
+
+void openHome(BuildContext context) =>
+    Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);

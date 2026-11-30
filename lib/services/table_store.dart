@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../game_logic/game_rules.dart';
 import '../models/game_state.dart';
 import 'table_audio.dart';
 
@@ -11,6 +10,7 @@ class TableStore extends ChangeNotifier {
   final audio = TableAudio();
   final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
   GameState? game;
+  GameState? lastResult;
   String profileName = '';
   bool sound = true, music = false, vibration = true;
   bool saveFailed = false;
@@ -27,32 +27,44 @@ class TableStore extends ChangeNotifier {
         music = values['music'] == true;
         vibration = values['vibration'] == true;
       }
-      final raw = await _prefs.getString('match.v1');
-      if (raw != null) {
-        final restored = GameState.fromJson(
-          jsonDecode(raw) as Map<String, dynamic>,
-        );
-        if (!restored.choosing || GameRules.legalTokens(restored).isNotEmpty) {
-          game = restored;
-        }
-      }
-    } on FormatException {
-      game = null;
+    } on Exception {
+      saveFailed = true;
     } on TypeError {
-      game = null;
-    } on RangeError {
-      game = null;
-    } on ArgumentError {
-      game = null;
+      saveFailed = true;
+    }
+    try {
+      final result = await _prefs.getString('result.v1');
+      lastResult = _completedResult(result);
+      final legacy = await _prefs.getString('match.v1');
+      if (legacy != null) {
+        final finished = _completedResult(legacy);
+        if (lastResult == null && finished != null) {
+          await _prefs.setString('result.v1', legacy);
+          lastResult = finished;
+        }
+        await _prefs.remove('match.v1');
+      }
     } on Exception {
       saveFailed = true;
     }
     notifyListeners();
   }
 
-  bool get canContinue => game != null && !game!.won;
+  // Older versions used one key for both a live board and a final result.
+  GameState? _completedResult(String? raw) {
+    if (raw == null) return null;
+    try {
+      final match = GameState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return match.won ? match : null;
+    } on FormatException {
+      return null;
+    } on TypeError {
+      return null;
+    } on ArgumentError {
+      return null;
+    }
+  }
 
-  // Queue writes in turn order, so an older snapshot cannot overwrite a newer move.
   Future<void> _persist(String key, String value) {
     _writes = _writes.then((_) async {
       try {
@@ -75,14 +87,31 @@ class TableStore extends ChangeNotifier {
     return _persist('profile.name', profileName);
   }
 
-  Future<void> save(GameState next) {
+  void updateGame(GameState next) {
     game = next;
     notifyListeners();
-    return _persist('match.v1', jsonEncode(next.toJson()));
   }
 
-  Future<void> restart() =>
-      save(GameState.start([for (final p in game!.players) p.name]));
+  void discardGame() {
+    game = null;
+    notifyListeners();
+  }
+
+  void completeGame(GameState result) {
+    if (!result.won) throw StateError('The match is unfinished');
+    lastResult = result;
+    discardGame();
+    _persist('result.v1', jsonEncode(result.toJson()));
+  }
+
+  void restart(GameState previous) => updateGame(
+    GameState.start(
+      [for (final p in previous.players) p.name],
+      vsComputer: previous.vsComputer,
+      difficulty: previous.difficulty,
+      humanSeat: previous.players.first.seat,
+    ),
+  );
 
   void settings({bool? newSound, bool? newMusic, bool? newVibration}) {
     sound = newSound ?? sound;

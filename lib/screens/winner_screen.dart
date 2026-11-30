@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../models/game_state.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
@@ -10,12 +11,19 @@ import '../widgets/counter_disc.dart';
 
 class WinnerScreen extends StatelessWidget {
   final TableStore store;
-  const WinnerScreen(this.store, {super.key});
+  final GameState match;
+  const WinnerScreen(this.store, {super.key, required this.match});
   @override
   Widget build(BuildContext context) {
-    final player = store.game!.current;
+    final player = match.current;
+    final stats = match.stats;
+    final duration = stats.duration;
+    final elapsed = duration == null
+        ? 'Unavailable'
+        : '${duration.inMinutes}m ${duration.inSeconds.remainder(60)}s';
     return PageShell(
       title: 'Game complete',
+      back: () => openHome(context),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 35),
         decoration: BoxDecoration(
@@ -49,8 +57,12 @@ class WinnerScreen extends StatelessWidget {
               style: TableStyle.title(48, TableStyle.paper),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'All four tokens reached the lotus.',
+            Text(
+              player.isComputer
+                  ? 'Computer victory. Try a rematch to challenge the table again.'
+                  : match.vsComputer
+                  ? 'Human victory! You brought all four tokens to the lotus.'
+                  : 'Human victory! All four tokens reached the lotus.',
               textAlign: TextAlign.center,
               style: TextStyle(color: TableStyle.paper, fontSize: 16),
             ),
@@ -66,13 +78,52 @@ class WinnerScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 28),
-            TableButton('Play again', Icons.replay_rounded, () async {
-              await store.restart();
-              if (context.mounted) openGame(context);
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 20,
+              runSpacing: 12,
+              children: [
+                for (final stat in [
+                  (
+                    'Mode',
+                    match.vsComputer ? 'Player vs Computer' : 'Pass & Play',
+                  ),
+                  if (match.vsComputer) ('Difficulty', match.difficulty.label),
+                  ('Match duration', elapsed),
+                  ('Throws', '${stats.throws}'),
+                  ('Moves', '${stats.moves}'),
+                  ('Captures', '${stats.captures}'),
+                ])
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(stat.$1, style: TableStyle.label(TableStyle.gold)),
+                      Text(
+                        stat.$2,
+                        style: const TextStyle(
+                          color: TableStyle.paper,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            if (stats.startedAt == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Text(
+                  'Earlier match statistics were not recorded in this save.',
+                  style: TextStyle(color: TableStyle.mutedOnForest),
+                ),
+              ),
+            const SizedBox(height: 24),
+            TableButton('Play again', Icons.replay_rounded, () {
+              store.restart(match);
+              openGame(context);
             }, gold: true),
             TextButton(
-              onPressed: () =>
-                  Navigator.popUntil(context, ModalRoute.withName('/home')),
+              onPressed: () => openHome(context),
               child: const Text(
                 'Return to home',
                 style: TextStyle(color: TableStyle.paper),

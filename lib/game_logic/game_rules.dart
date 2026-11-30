@@ -33,6 +33,8 @@ abstract final class GameRules {
     if (game.choosing || game.won) throw StateError('Cannot throw now');
     final choose = game.current.tokens.any((t) => destination(t, roll) != null);
     return GameState(
+      difficulty: game.difficulty,
+      stats: game.stats.thrown(),
       players: game.players,
       active: choose ? game.active : (game.active + 1) % game.players.length,
       turn: choose ? game.turn : game.turn + 1,
@@ -78,6 +80,8 @@ abstract final class GameRules {
         : 'moved ${roll.score}';
     return MoveResult(
       GameState(
+        difficulty: game.difficulty,
+        stats: game.stats.moved(captures.length, won),
         players: players,
         active: won || bonus ? game.active : (game.active + 1) % players.length,
         turn: game.turn + 1,

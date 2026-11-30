@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game_logic/board_path.dart';
 import '../models/game_state.dart';
+import '../models/match_stats.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
@@ -9,13 +10,15 @@ import '../widgets/counter_disc.dart';
 
 class SetupScreen extends StatefulWidget {
   final TableStore store;
-  const SetupScreen(this.store, {super.key});
+  final bool vsComputer;
+  const SetupScreen(this.store, {super.key, this.vsComputer = false});
   @override
   State<SetupScreen> createState() => _SetupScreenState();
 }
 
 class _SetupScreenState extends State<SetupScreen> {
-  int count = 2;
+  int count = 2, humanSeat = 0;
+  Difficulty difficulty = Difficulty.medium;
   bool starting = false;
   late final names = List.generate(
     4,
@@ -29,28 +32,140 @@ class _SetupScreenState extends State<SetupScreen> {
     super.dispose();
   }
 
-  Future<void> start() async {
+  void start() {
     if (starting) return;
     setState(() => starting = true);
-    if (widget.store.canContinue &&
-        !await confirmAction(
-          context,
-          'Start a new game?',
-          'Starting a new game replaces the saved match on this device.',
-          'Start new game',
-        )) {
-      if (mounted) setState(() => starting = false);
-      return;
-    }
-    if (!mounted) return;
-    await widget.store.save(
-      GameState.start(names.take(count).map((c) => c.text).toList()),
+    widget.store.updateGame(
+      GameState.start(
+        widget.vsComputer
+            ? [
+                names.first.text.trim().isEmpty ? 'Player 1' : names.first.text,
+                for (var i = 1; i < count; i++) 'Computer $i',
+              ]
+            : names.take(count).map((c) => c.text).toList(),
+        vsComputer: widget.vsComputer,
+        difficulty: difficulty,
+        humanSeat: humanSeat,
+      ),
     );
-    if (mounted) openGame(context);
+    openGame(context);
   }
+
+  Widget _choices(String title, List<Widget> options) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: TableStyle.label(TableStyle.gold)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, runSpacing: 4, children: options),
+      ],
+    ),
+  );
+  Widget _choice(
+    String label,
+    bool selected,
+    VoidCallback select, {
+    Widget? avatar,
+  }) => ChoiceChip(
+    label: Text(label),
+    selected: selected,
+    avatar: avatar,
+    showCheckmark: avatar == null,
+    checkmarkColor: TableStyle.deep,
+    labelStyle: TextStyle(
+      color: selected ? TableStyle.deep : TableStyle.onForest,
+    ),
+    selectedColor: TableStyle.gold,
+    backgroundColor: TableStyle.deep,
+    onSelected: (_) => select(),
+  );
 
   @override
   Widget build(BuildContext context) {
+    if (widget.vsComputer) {
+      return PageShell(
+        title: 'Player vs Computer',
+        onForest: true,
+        width: 560,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Set the table',
+              style: TableStyle.title(39, TableStyle.onForest),
+            ),
+            const SizedBox(height: 20),
+            _choices('OPPONENTS', [
+              for (var n = 1; n <= 3; n++)
+                _choice(
+                  '$n',
+                  count == n + 1,
+                  () => setState(() => count = n + 1),
+                ),
+            ]),
+            _choices('DIFFICULTY', [
+              for (final d in Difficulty.values)
+                _choice(
+                  d.label,
+                  d == difficulty,
+                  () => setState(() => difficulty = d),
+                ),
+            ]),
+            _choices('YOUR TOKEN', [
+              for (var seat = 0; seat < 4; seat++)
+                _choice(
+                  TableStyle.seatNames[seat],
+                  seat == humanSeat,
+                  () => setState(() => humanSeat = seat),
+                  avatar: CounterDisc(size: 23, seat: seat),
+                ),
+            ]),
+            TextField(
+              controller: names.first,
+              maxLength: 24,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                filled: true,
+                fillColor: TableStyle.paper,
+                labelText: 'Your name',
+                hintText: 'Player 1',
+                counterText: '',
+              ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 14,
+              runSpacing: 8,
+              children: [
+                for (var i = 1; i < count; i++)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CounterDisc(
+                        size: 20,
+                        seat: (BoardPath.seats(count)[i] + humanSeat) % 4,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Computer $i',
+                        style: const TextStyle(color: TableStyle.onForest),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            TableButton(
+              'Start game',
+              Icons.play_arrow_rounded,
+              starting ? null : start,
+              gold: true,
+            ),
+          ],
+        ),
+      );
+    }
     final seats = BoardPath.seats(count);
     return PageShell(
       title: 'Game setup',
@@ -59,7 +174,7 @@ class _SetupScreenState extends State<SetupScreen> {
         children: [
           Text('Set the table', style: TableStyle.title(43)),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Choose your players and pass the device after each turn.',
             style: TextStyle(color: TableStyle.muted, height: 1.5),
           ),

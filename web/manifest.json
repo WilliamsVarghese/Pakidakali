@@ -1,11 +1,11 @@
 {
-    "name": "Chowka Bara",
-    "short_name": "Chowka Bara",
+    "name": "Pakidakali",
+    "short_name": "Pakidakali",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#163e35",
     "theme_color": "#163e35",
-    "description": "A wooden Chowka Bara table for local pass-and-play.",
+    "description": "A wooden Pakidakali table for local pass-and-play.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

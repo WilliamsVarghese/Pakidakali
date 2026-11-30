@@ -81,7 +81,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
-            onPressed: store.canContinue
+            onPressed: store.game != null && !store.game!.won
                 ? () async {
                     if (await confirmAction(
                       context,
@@ -89,8 +89,9 @@ class SettingsScreen extends StatelessWidget {
                       'All tokens will return to their reserves. Player names and seats will be kept.',
                       'Restart',
                     )) {
-                      await store.restart();
-                      if (context.mounted) openGame(context);
+                      if (!context.mounted || store.game == null) return;
+                      store.restart(store.game!);
+                      openGame(context);
                     }
                   }
                 : null,

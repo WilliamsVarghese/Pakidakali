@@ -125,7 +125,7 @@ class HomeScreen extends StatelessWidget {
                                 const Padding(
                                   padding: EdgeInsets.all(16),
                                   child: Text(
-                                    'Device storage is unavailable. This session may not be saved.',
+                                    'Device storage is unavailable. Preferences and results may be unavailable.',
                                     style: TextStyle(
                                       color: TableStyle.onForest,
                                     ),
@@ -158,7 +158,7 @@ class _HeroArt extends StatelessWidget {
         'assets/art/table.png',
         fit: BoxFit.cover,
         alignment: const Alignment(0, .1),
-        semanticLabel: 'Polished wooden Chowka Bara board with brass inlay and cowrie shells',
+        semanticLabel: 'Polished wooden Pakidakali board with brass inlay and cowrie shells',
       ),
       DecoratedBox(
         decoration: BoxDecoration(
@@ -198,77 +198,44 @@ class _HeroCopy extends StatelessWidget {
         ],
       ),
       SizedBox(height: narrow ? 8 : 17),
-      Text(
-        narrow ? 'Chowka Bara' : 'Chowka\nBara',
-        style: TableStyle.title(
-          narrow ? 46 : 77,
-          const Color(0xfffff6df),
-        ).copyWith(height: .97),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          'Pakidakali',
+          style: TableStyle.title(
+            narrow ? 46 : 77,
+            const Color(0xfffff6df),
+          ).copyWith(height: .97),
+        ),
       ),
       SizedBox(height: narrow ? 8 : 16),
       const Text(
         'Cast the cowries and race your four tokens to the lotus.',
         style: TextStyle(color: Color(0xffd6dfcf), fontSize: 16, height: 1.45),
       ),
-      SizedBox(height: narrow ? 13 : 20),
-      Wrap(
-        spacing: 18,
-        runSpacing: 6,
-        children: [
-          for (final item in [
-            (Icons.people_outline, '2–4 players'),
-            (Icons.sync_alt_rounded, 'Pass & play'),
-          ])
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(item.$1, size: 17, color: TableStyle.gold),
-                const SizedBox(width: 7),
-                Text(
-                  item.$2,
-                  style: const TextStyle(
-                    color: Color(0xffe3e7db),
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-        ],
+      SizedBox(height: narrow ? 18 : 24),
+      Text(
+        'Pass & Play  ·  Offline computer opponents',
+        style: TableStyle.label(TableStyle.mutedOnForest),
       ),
-      SizedBox(height: narrow ? 17 : 25),
-      Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          TableButton(
-            'Play game',
-            Icons.play_arrow_rounded,
-            () => Navigator.pushNamed(context, '/setup'),
-            gold: true,
-          ),
-          TextButton.icon(
-            onPressed: store.game == null
-                ? null
-                : () {
-                    if (store.game!.won) {
-                      Navigator.pushNamed(context, '/winner');
-                    } else {
-                      openGame(context);
-                    }
-                  },
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              disabledForegroundColor: const Color(0xff9baaa1),
-              minimumSize: const Size(90, 48),
-            ),
-            icon: const Icon(Icons.history_rounded, size: 18),
-            label: Text(
-              store.game?.won == true ? 'View result' : 'Continue game',
-            ),
-          ),
-        ],
+      const SizedBox(height: 16),
+      SizedBox(
+        width: narrow ? double.infinity : 240,
+        child: TableButton(
+          'Play game',
+          Icons.play_arrow_rounded,
+          () => Navigator.pushNamed(context, '/modes'),
+          gold: true,
+        ),
       ),
+      if (store.lastResult != null)
+        TextButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/winner'),
+          icon: const Icon(Icons.emoji_events_outlined),
+          label: const Text('View result'),
+          style: TextButton.styleFrom(foregroundColor: TableStyle.onForest),
+        ),
     ],
   );
 }

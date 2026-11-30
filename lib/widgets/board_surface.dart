@@ -47,7 +47,7 @@ class _BoardSurfaceState extends State<BoardSurface> {
   @override
   Widget build(BuildContext context) => Semantics(
     image: true,
-    label: 'Upright wooden Chowka Bara board with four crossed safe squares and a central lotus',
+    label: 'Upright wooden Pakidakali board with four crossed safe squares and a central lotus',
     child: RepaintBoundary(
       child: CustomPaint(painter: _UprightWood(_photo?.image)),
     ),
