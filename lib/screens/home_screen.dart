@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
+import '../widgets/pakida_coin.dart';
 import '../widgets/ornament.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -50,6 +51,8 @@ class HomeScreen extends StatelessWidget {
                             style: TableStyle.title(24, TableStyle.onForest),
                           ),
                         ),
+                        CoinBalance(store.wallet.balance),
+                        const SizedBox(width: 6),
                         RoundAction(
                           Icons.settings_outlined,
                           'Settings',
@@ -121,7 +124,7 @@ class HomeScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                              if (store.saveFailed)
+                              if (store.saveFailed || store.economyUnavailable)
                                 const Padding(
                                   padding: EdgeInsets.all(16),
                                   child: Text(
@@ -229,6 +232,24 @@ class _HeroCopy extends StatelessWidget {
           gold: true,
         ),
       ),
+      const SizedBox(height: 8),
+      SizedBox(
+        width: narrow ? double.infinity : 240,
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: TableStyle.gold,
+            side: const BorderSide(color: TableStyle.gold),
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: () => Navigator.pushNamed(context, '/shop'),
+          icon: const Icon(Icons.storefront_outlined),
+          label: const Text('Board Shop'),
+        ),
+      ),
+      DailyClaim(store),
       if (store.lastResult != null)
         TextButton.icon(
           onPressed: () => Navigator.pushNamed(context, '/winner'),

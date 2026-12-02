@@ -9,6 +9,7 @@ import 'screens/mode_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/rules_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/shop_screen.dart';
 import 'screens/setup_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/winner_screen.dart';
@@ -76,6 +77,7 @@ class _ChowkaBaraAppState extends State<ChowkaBaraApp>
       ],
       routes: {
         '/home': (_) => HomeScreen(store),
+        '/shop': (_) => ShopScreen(store),
         '/profile': (_) => ProfileScreen(store),
         '/modes': (_) => const ModeScreen(),
         '/computer': (_) => SetupScreen(store, vsComputer: true),

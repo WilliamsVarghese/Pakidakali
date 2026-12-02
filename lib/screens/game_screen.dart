@@ -29,6 +29,8 @@ class _GameScreenState extends State<GameScreen>
   late final AnimationController spin;
   final random = Random();
   bool busy = false, menuOpen = false;
+  bool settling = false;
+  bool resultWriteFailed = false;
   Timer? _computerTimer;
   Timer? _stepTimer;
   Completer<void>? _stepDone;
@@ -194,16 +196,30 @@ class _GameScreenState extends State<GameScreen>
       captured = [];
     });
     if (shown.won) {
-      widget.store.completeGame(shown);
-      widget.store.feedback('win');
-      Navigator.pushReplacementNamed(context, '/winner');
+      await _finish();
     } else {
       _scheduleComputer();
     }
   }
 
+  Future<void> _finish() async {
+    if (settling) return;
+    settling = true;
+    final recorded = await widget.store.completeGame(shown);
+    if (!mounted) return;
+    if (recorded) {
+      widget.store.feedback('win');
+      Navigator.pushReplacementNamed(context, '/winner');
+    } else {
+      setState(() {
+        settling = false;
+        resultWriteFailed = true;
+      });
+    }
+  }
+
   Future<void> pause() async {
-    if (menuOpen) return;
+    if (menuOpen || settling) return;
     setState(() => menuOpen = true);
     _refreshActivity();
     final action = await showDialog<String>(
@@ -249,6 +265,7 @@ class _GameScreenState extends State<GameScreen>
             selected = null;
             progress = null;
             captured = [];
+            resultWriteFailed = false;
             spin.reset();
           });
         }
@@ -280,17 +297,15 @@ class _GameScreenState extends State<GameScreen>
   Widget build(BuildContext context) {
     final board = WoodenBoard(
       game: shown,
+      style: widget.store.wallet.equipped,
       selected: selected,
       movingProgress: progress,
       captured: captured,
       onToken: busy || shown.current.isComputer ? null : move,
     );
-    final controls = _ThrowPanel(
-      game: shown,
-      spin: spin,
-      busy: busy,
-      onRoll: roll,
-    );
+    final controls = resultWriteFailed
+        ? TableButton('Retry saving result', Icons.refresh, _finish, gold: true)
+        : _ThrowPanel(game: shown, spin: spin, busy: busy, onRoll: roll);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -306,7 +321,9 @@ class _GameScreenState extends State<GameScreen>
           action: RoundAction(
             Icons.settings_outlined,
             'Settings',
-            busy ? null : () => Navigator.pushNamed(context, '/settings'),
+            busy || settling
+                ? null
+                : () => Navigator.pushNamed(context, '/settings'),
             onForest: true,
           ),
           child: LayoutBuilder(

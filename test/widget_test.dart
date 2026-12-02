@@ -5,7 +5,9 @@ import 'package:chowka_bara/game_logic/board_path.dart';
 import 'package:chowka_bara/widgets/wooden_board.dart';
 import 'package:chowka_bara/game_logic/shell_throw.dart';
 import 'package:chowka_bara/main.dart';
+import 'package:chowka_bara/models/board_style.dart';
 import 'package:chowka_bara/models/game_state.dart';
+import 'package:chowka_bara/models/completed_match.dart';
 import 'package:chowka_bara/services/table_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,6 +57,38 @@ Future<void> tapText(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets(
+    'mobile shop previews, purchases, equips and uses the board in a fresh match',
+    (tester) async {
+      final store = await launch(tester, const Size(360, 780));
+      await tapText(tester, 'Board Shop');
+      final card = find.byKey(const ValueKey('walnut'));
+      final classic = find.byKey(const ValueKey('classic'));
+      expect(tester.getTopLeft(card).dy, tester.getTopLeft(classic).dy);
+      await tester.tap(find.bySemanticsLabel('Preview Royal Walnut'));
+      await tester.pumpAndSettle();
+      expect(find.text(BoardStyle.walnut.description), findsOneWidget);
+      await tapText(tester, 'Buy · 250');
+      await tapText(tester, 'Cancel');
+      expect(store.wallet.balance, 500);
+      await tester.tap(find.descendant(of: card, matching: find.text('Buy')));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Buy board');
+      await tapText(tester, 'Equip now');
+      expect(store.wallet.balance, 250);
+      expect(store.wallet.equipped, BoardStyle.walnut);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Play game');
+      await tapText(tester, 'Pass & Play');
+      await tapText(tester, 'Start game');
+      expect(
+        tester.widget<WoodenBoard>(find.byType(WoodenBoard)).style,
+        BoardStyle.walnut,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
   for (final phase in ['thinking', 'shells', 'moving', 'capture', 'bonus']) {
     testWidgets('leaving during computer $phase removes the only game route', (
       tester,
@@ -153,17 +187,24 @@ void main() {
         expect(store.profileName, 'Mira');
         expect(store.vibration, isFalse);
         if (completed) {
-          expect(store.lastResult!.toJson(), result.toJson());
+          expect(
+            store.lastResult!.toJson(),
+            CompletedMatch.fromGame(result).toJson(),
+          );
         } else {
           expect(store.lastResult, isNull);
-          store.completeGame(result);
+          store.updateGame(result);
+          await store.completeGame(result);
         }
         store.updateGame(initial);
         store.discardGame();
         final reopened = TableStore();
         await reopened.load();
         expect(reopened.game, isNull);
-        expect(reopened.lastResult!.toJson(), result.toJson());
+        expect(
+          reopened.lastResult!.toJson(),
+          CompletedMatch.fromGame(result).toJson(),
+        );
         expect(await SharedPreferencesAsync().containsKey('match.v1'), isFalse);
       },
     );
@@ -237,10 +278,15 @@ void main() {
         await tester.pump(const Duration(milliseconds: 150));
       }
       await tester.pumpAndSettle();
-      expect(store.lastResult!.won, isTrue);
+      expect(store.lastResult!.winner, 1);
+      expect(store.lastResult!.earned, 10);
       expect(store.game, isNull);
-      expect(find.text('WINNER'), findsOneWidget);
+      expect(find.text('YOU LOST'), findsOneWidget);
       expect(find.text('Computer'), findsOneWidget);
+      await tapText(tester, 'Main Menu');
+      await tapText(tester, 'View result');
+      expect(find.text('+10 Pakida Coins'), findsOneWidget);
+      expect(store.wallet.balance, 510);
     },
   );
 

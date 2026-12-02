@@ -55,6 +55,7 @@ class _SplashScreenState extends State<SplashScreen>
       '/settings',
       '/rules',
       '/modes',
+      '/shop',
       '/setup',
       '/computer',
     };

@@ -46,27 +46,14 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const PaperCard(
-            child: Row(
-              children: [
-                Icon(Icons.palette_outlined, color: TableStyle.forest),
-                SizedBox(width: 15),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Board theme',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        'Classic walnut · More themes coming later',
-                        style: TextStyle(color: TableStyle.muted),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          PaperCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: const Text('Board theme'),
+              subtitle: Text(store.wallet.equipped.title),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.pushNamed(context, '/shop'),
             ),
           ),
           const SizedBox(height: 14),

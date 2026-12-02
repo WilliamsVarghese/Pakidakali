@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../models/game_state.dart';
+import '../models/completed_match.dart';
+import '../game_logic/board_path.dart';
+import '../widgets/pakida_coin.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
@@ -11,17 +13,24 @@ import '../widgets/counter_disc.dart';
 
 class WinnerScreen extends StatelessWidget {
   final TableStore store;
-  final GameState match;
+  final CompletedMatch match;
   const WinnerScreen(this.store, {super.key, required this.match});
   @override
   Widget build(BuildContext context) {
-    final player = match.current;
+    final cpuWon = match.vsComputer && match.winner > 0;
+    final seat =
+        (match.firstSeat + BoardPath.seats(match.names.length)[match.winner]) %
+        4;
     final stats = match.stats;
     final duration = stats.duration;
     final elapsed = duration == null
         ? 'Unavailable'
         : '${duration.inMinutes}m ${duration.inSeconds.remainder(60)}s';
     return PageShell(
+      action: ListenableBuilder(
+        listenable: store,
+        builder: (_, _) => CoinBalance(store.wallet.balance),
+      ),
       title: 'Game complete',
       back: () => openHome(context),
       child: Container(
@@ -49,22 +58,55 @@ class WinnerScreen extends StatelessWidget {
                 ),
               ),
             ),
-            Text('WINNER', style: TableStyle.label(TableStyle.gold)),
+            Text(
+              match.vsComputer ? (cpuWon ? 'YOU LOST' : 'YOU WON') : 'WINNER',
+              style: TableStyle.label(TableStyle.gold),
+            ),
             const SizedBox(height: 6),
             Text(
-              player.name,
+              match.names[match.winner],
               textAlign: TextAlign.center,
               style: TableStyle.title(48, TableStyle.paper),
             ),
             const SizedBox(height: 12),
             Text(
-              player.isComputer
+              cpuWon
                   ? 'Computer victory. Try a rematch to challenge the table again.'
                   : match.vsComputer
                   ? 'Human victory! You brought all four tokens to the lotus.'
                   : 'Human victory! All four tokens reached the lotus.',
               textAlign: TextAlign.center,
               style: TextStyle(color: TableStyle.paper, fontSize: 16),
+            ),
+            const SizedBox(height: 16),
+            if (match.earned > 0)
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: Duration(
+                  milliseconds: MediaQuery.disableAnimationsOf(context)
+                      ? 0
+                      : 900,
+                ),
+                builder: (context, t, child) => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Transform.translate(
+                        offset: Offset(
+                          0,
+                          -9 * math.sin(t * math.pi) * (i == 1 ? 1.8 : 1),
+                        ),
+                        child: Transform.rotate(
+                          angle: (1 - t) * .5,
+                          child: const PakidaCoin(size: 24),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            Text(
+              '+${match.earned} Pakida Coins',
+              style: TableStyle.title(26, TableStyle.gold),
             ),
             const SizedBox(height: 19),
             Row(
@@ -73,7 +115,7 @@ class WinnerScreen extends StatelessWidget {
                 for (var i = 1; i <= 4; i++)
                   Padding(
                     padding: const EdgeInsets.all(4),
-                    child: CounterDisc(size: 34, seat: player.seat, number: i),
+                    child: CounterDisc(size: 34, seat: seat, number: i),
                   ),
               ],
             ),
@@ -119,13 +161,13 @@ class WinnerScreen extends StatelessWidget {
               ),
             const SizedBox(height: 24),
             TableButton('Play again', Icons.replay_rounded, () {
-              store.restart(match);
+              store.updateGame(match.rematch());
               openGame(context);
             }, gold: true),
             TextButton(
               onPressed: () => openHome(context),
               child: const Text(
-                'Return to home',
+                'Main Menu',
                 style: TextStyle(color: TableStyle.paper),
               ),
             ),

@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../game_logic/board_path.dart';
 import '../game_logic/game_rules.dart';
 import '../models/game_state.dart';
-import 'board_surface.dart';
+import '../models/board_style.dart';
+import 'themed_board.dart';
 import 'counter_disc.dart';
 import 'photo_board_geometry.dart';
 
@@ -14,6 +15,7 @@ part 'board_finish.dart';
 
 class WoodenBoard extends StatelessWidget {
   final GameState game;
+  final BoardStyle style;
   final ValueChanged<int>? onToken;
   final int? selected;
   final int? movingProgress;
@@ -21,6 +23,7 @@ class WoodenBoard extends StatelessWidget {
   const WoodenBoard({
     super.key,
     required this.game,
+    this.style = BoardStyle.classic,
     this.onToken,
     this.selected,
     this.movingProgress,
@@ -166,7 +169,7 @@ class WoodenBoard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      const BoardSurface(),
+                      ThemedBoard(style),
                       if (destinations.isNotEmpty)
                         IgnorePointer(
                           child: CustomPaint(
