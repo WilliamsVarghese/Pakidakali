@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:chowka_bara/game_logic/game_rules.dart';
 import 'package:chowka_bara/game_logic/board_path.dart';
 import 'package:chowka_bara/widgets/wooden_board.dart';
+import 'package:chowka_bara/widgets/themed_board.dart';
 import 'package:chowka_bara/game_logic/shell_throw.dart';
 import 'package:chowka_bara/main.dart';
 import 'package:chowka_bara/models/board_style.dart';
@@ -42,7 +43,7 @@ Future<TableStore> launch(
   await tester.pumpAndSettle();
   if (game != null) {
     store.updateGame(game);
-    Navigator.of(tester.element(find.text('Play game')))
+    Navigator.of(tester.element(find.text('Play Now')))
         .pushNamedAndRemoveUntil('/game', (_) => false);
     await tester.pumpAndSettle();
   }
@@ -61,7 +62,7 @@ void main() {
     'mobile shop previews, purchases, equips and uses the board in a fresh match',
     (tester) async {
       final store = await launch(tester, const Size(360, 780));
-      await tapText(tester, 'Board Shop');
+      await tapText(tester, 'Shop');
       final card = find.byKey(const ValueKey('walnut'));
       final classic = find.byKey(const ValueKey('classic'));
       expect(tester.getTopLeft(card).dy, tester.getTopLeft(classic).dy);
@@ -74,12 +75,19 @@ void main() {
       await tester.tap(find.descendant(of: card, matching: find.text('Buy')));
       await tester.pumpAndSettle();
       await tapText(tester, 'Buy board');
+      final preview = tester.getSize(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(ThemedBoard),
+        ),
+      );
+      expect(preview.width, preview.height);
       await tapText(tester, 'Equip now');
       expect(store.wallet.balance, 250);
       expect(store.wallet.equipped, BoardStyle.walnut);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      await tapText(tester, 'Play game');
+      await tapText(tester, 'Play Now');
       await tapText(tester, 'Pass & Play');
       await tapText(tester, 'Start game');
       expect(
@@ -137,20 +145,20 @@ void main() {
           }
         }
       }
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Main Menu');
       final snapshot = store.game!.toJson();
       await tester.pump(const Duration(seconds: 3));
       expect(store.game!.toJson(), snapshot);
       await tapText(tester, 'Leave Game');
-      final home = tester.element(find.text('Play game'));
+      final home = tester.element(find.text('Play Now'));
       expect(ModalRoute.of(home)!.settings.name, '/home');
       expect(Navigator.of(home).canPop(), isFalse);
       expect(store.game, isNull);
       expect(store.lastResult, isNull);
       // Start a different match while an obsolete callback could still be due.
-      await tapText(tester, 'Play game');
+      await tapText(tester, 'Play Now');
       await tapText(tester, 'Pass & Play');
       await tapText(tester, 'Start game');
       await tester.pump(const Duration(seconds: 3));
@@ -212,10 +220,10 @@ void main() {
 
   testWidgets('empty game route resolves to a named home', (tester) async {
     final store = await launch(tester, const Size(390, 844));
-    final nav = Navigator.of(tester.element(find.text('Play game')));
+    final nav = Navigator.of(tester.element(find.text('Play Now')));
     nav.pushNamedAndRemoveUntil('/game', (_) => false);
     await tester.pumpAndSettle();
-    final home = tester.element(find.text('Play game'));
+    final home = tester.element(find.text('Play Now'));
     expect(ModalRoute.of(home)!.settings.name, '/home');
     expect(nav.canPop(), isFalse);
     expect(store.game, isNull);
@@ -225,7 +233,7 @@ void main() {
     'home starts an offline computer match and preserves the opponent on restart',
     (tester) async {
       final store = await launch(tester, const Size(360, 780));
-      await tapText(tester, 'Play game');
+      await tapText(tester, 'Play Now');
       await tapText(tester, 'Player vs Computer');
       await tapText(tester, '3');
       await tapText(tester, 'Hard');
@@ -267,7 +275,7 @@ void main() {
       );
       final pending = GameRules.throwShells(near, ShellThrow(1));
       final store = await launch(tester, const Size(390, 844), game: pending);
-      expect(find.text('Throw shells'), findsNothing);
+      expect(find.text('Throw Cowries'), findsNothing);
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 2));
@@ -332,7 +340,7 @@ void main() {
         store.game!.turn,
         2,
       ); // Engine committed; movement is still animating.
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
       expect(find.text('Game paused'), findsOneWidget);
       final saved = store.game!.toJson();
@@ -403,7 +411,7 @@ void main() {
     final reloaded = TableStore();
     await reloaded.load();
     expect(reloaded.profileName, 'Riya');
-    await tapText(tester, 'Play game');
+    await tapText(tester, 'Play Now');
     await tapText(tester, 'Pass & Play');
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller!.text,
@@ -414,7 +422,7 @@ void main() {
     'phone starts a named three-player game and resumes after pausing',
     (tester) async {
       final store = await launch(tester, const Size(360, 780));
-      await tapText(tester, 'Play game');
+      await tapText(tester, 'Play Now');
       await tapText(tester, 'Pass & Play');
       await tapText(tester, '3');
       expect(find.byType(TextField), findsNWidgets(3));
@@ -422,7 +430,7 @@ void main() {
       await tapText(tester, 'Start game');
       expect(find.text('Meera'), findsOneWidget);
       expect(find.text('Your turn'), findsOneWidget);
-      await tapText(tester, 'Throw shells');
+      await tapText(tester, 'Throw Cowries');
       expect(store.game!.lastThrow, isNotNull);
       final saved = store.game!.toJson();
       await tester.tap(find.byTooltip('Settings'));
@@ -431,20 +439,20 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(store.game!.toJson(), saved);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Main Menu');
       expect(find.text('Leave Game?'), findsOneWidget);
       await tapText(tester, 'Cancel');
       expect(store.game!.toJson(), saved);
       expect(find.text('Game table'), findsOneWidget);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Main Menu');
       await tapText(tester, 'Leave Game');
       expect(store.game, isNull);
       expect(find.text('Continue game'), findsNothing);
-      expect(find.text('Play game'), findsOneWidget);
+      expect(find.text('Play Now'), findsOneWidget);
       final reloaded = TableStore();
       await reloaded.load();
       expect(reloaded.game, isNull);

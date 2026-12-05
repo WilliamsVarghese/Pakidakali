@@ -7,6 +7,7 @@ import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
 import '../widgets/counter_disc.dart';
+import '../widgets/heritage.dart';
 
 class SetupScreen extends StatefulWidget {
   final TableStore store;
@@ -104,14 +105,62 @@ class _SetupScreenState extends State<SetupScreen> {
                   () => setState(() => count = n + 1),
                 ),
             ]),
-            _choices('DIFFICULTY', [
-              for (final d in Difficulty.values)
-                _choice(
-                  d.label,
-                  d == difficulty,
-                  () => setState(() => difficulty = d),
-                ),
-            ]),
+            const SectionHeading('DIFFICULTY'),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final d in Difficulty.values)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Semantics(
+                        button: true,
+                        selected: d == difficulty,
+                        child: InkWell(
+                          onTap: () => setState(() => difficulty = d),
+                          child: AnimatedContainer(
+                            duration: TableStyle.motion(context),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 3,
+                            ),
+                            decoration: TableStyle.panel(lit: d == difficulty),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  [
+                                    Icons.eco_outlined,
+                                    Icons.explore_outlined,
+                                    Icons.workspace_premium_outlined,
+                                  ][d.index],
+                                  color: d == difficulty
+                                      ? TableStyle.gold
+                                      : TableStyle.muted,
+                                ),
+                                Text(d.label, style: TableStyle.title(16)),
+                                Text(
+                                  [
+                                    'Casual moves',
+                                    'Tactical play',
+                                    'Looks ahead',
+                                  ][d.index],
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: TableStyle.muted,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
             _choices('YOUR TOKEN', [
               for (var seat = 0; seat < 4; seat++)
                 _choice(
@@ -127,7 +176,7 @@ class _SetupScreenState extends State<SetupScreen> {
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 filled: true,
-                fillColor: TableStyle.paper,
+                fillColor: TableStyle.forest,
                 labelText: 'Your name',
                 hintText: 'Player 1',
                 counterText: '',
@@ -169,6 +218,7 @@ class _SetupScreenState extends State<SetupScreen> {
     final seats = BoardPath.seats(count);
     return PageShell(
       title: 'Game setup',
+      onForest: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -246,6 +296,7 @@ class _SetupScreenState extends State<SetupScreen> {
               'Start game',
               Icons.play_arrow_rounded,
               starting ? null : start,
+              gold: true,
             ),
           ),
         ],

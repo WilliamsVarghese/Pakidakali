@@ -12,7 +12,7 @@ import '../utils/style.dart';
 import '../widgets/chrome.dart';
 import '../widgets/ornament.dart';
 import '../widgets/shells.dart';
-import '../widgets/counter_disc.dart';
+import '../widgets/player_panel.dart';
 import '../widgets/wooden_board.dart';
 
 class GameScreen extends StatefulWidget {
@@ -31,6 +31,7 @@ class _GameScreenState extends State<GameScreen>
   bool busy = false, menuOpen = false;
   bool settling = false;
   bool resultWriteFailed = false;
+  bool bonus = false;
   Timer? _computerTimer;
   Timer? _stepTimer;
   Completer<void>? _stepDone;
@@ -136,6 +137,7 @@ class _GameScreenState extends State<GameScreen>
     final next = GameRules.throwShells(shown, ShellThrow.random(random));
     setState(() {
       busy = true;
+      bonus = false;
       captured = [];
     });
     widget.store.updateGame(next);
@@ -181,6 +183,7 @@ class _GameScreenState extends State<GameScreen>
     }
     if (!await _ready(generation)) return;
     setState(() {
+      bonus = !result.state.won && result.state.active == shown.active;
       shown = result.state;
       captured = result.captures;
       selected = null;
@@ -265,6 +268,7 @@ class _GameScreenState extends State<GameScreen>
             selected = null;
             progress = null;
             captured = [];
+            bonus = false;
             resultWriteFailed = false;
             spin.reset();
           });
@@ -305,7 +309,14 @@ class _GameScreenState extends State<GameScreen>
     );
     final controls = resultWriteFailed
         ? TableButton('Retry saving result', Icons.refresh, _finish, gold: true)
-        : _ThrowPanel(game: shown, spin: spin, busy: busy, onRoll: roll);
+        : _ThrowPanel(
+            game: shown,
+            spin: spin,
+            busy: busy,
+            moving: selected != null || captured.isNotEmpty,
+            bonus: bonus,
+            onRoll: roll,
+          );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -315,7 +326,10 @@ class _GameScreenState extends State<GameScreen>
         enabled: !menuOpen,
         child: PageShell(
           title: 'Game table',
-          width: 1000,
+          width: 900,
+          backIcon: Icons.pause_rounded,
+          backLabel: 'Pause',
+          padding: const EdgeInsets.fromLTRB(7, 8, 7, 16),
           onForest: true,
           back: pause,
           action: RoundAction(
@@ -330,79 +344,64 @@ class _GameScreenState extends State<GameScreen>
             builder: (context, box) {
               final viewport = MediaQuery.sizeOf(context);
               final wide =
-                  box.maxWidth >= 740 ||
-                  (box.maxWidth >= 600 && viewport.width > viewport.height);
-              final heading = Row(
+                  box.maxWidth >= 600 && viewport.width > viewport.height;
+              final count = shown.players.length;
+              final table = Column(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: TableStyle.gold),
-                    ),
-                    child: CounterDisc(size: 38, seat: shown.current.seat),
+                  TableSeats(
+                    shown,
+                    count == 2
+                        ? [1]
+                        : count == 3
+                        ? [1, 2]
+                        : [2, 3],
                   ),
-
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: wide ? 510 : viewport.height * .63,
+                    ),
+                    child: board,
+                  ),
+                  TableSeats(shown, count == 4 ? [0, 1] : [0]),
+                ],
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(5, 0, 5, 8),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 10,
+                      runSpacing: 3,
                       children: [
-                        Row(
-                          children: [
-                            Icon(
-                              shown.current.isComputer
-                                  ? Icons.smart_toy_outlined
-                                  : Icons.person_outline_rounded,
-                              size: 17,
-                              color: TableStyle.gold,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'TURN ${shown.turn.toString().padLeft(2, '0')}',
-                                style: TableStyle.label(TableStyle.gold),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          shown.vsComputer
+                              ? 'VS COMPUTER · ${shown.difficulty.label.toUpperCase()}'
+                              : 'PASS & PLAY',
+                          style: TableStyle.label(TableStyle.gold),
                         ),
                         Text(
-                          shown.current.isComputer
-                              ? '${shown.difficulty.label} difficulty'
-                              : 'Your turn',
-                          style: const TextStyle(color: TableStyle.onForest),
-                        ),
-                        Text(
-                          shown.current.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TableStyle.title(
-                            wide ? 39 : 30,
-                            TableStyle.onForest,
+                          'Turn ${shown.turn}  ·  ${shown.stats.captures} captures',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: TableStyle.muted,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  heading,
-                  const SizedBox(height: 18),
                   if (wide)
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(flex: 6, child: board),
-                        const SizedBox(width: 25),
-                        Expanded(flex: 4, child: controls),
+                        Expanded(flex: 5, child: table),
+                        const SizedBox(width: 18),
+                        Expanded(flex: 3, child: controls),
                       ],
                     )
                   else ...[
-                    board,
-                    const SizedBox(height: 21),
+                    table,
+                    const SizedBox(height: 9),
                     controls,
                   ],
                 ],
@@ -418,90 +417,112 @@ class _GameScreenState extends State<GameScreen>
 class _ThrowPanel extends StatelessWidget {
   final GameState game;
   final Animation<double> spin;
-  final bool busy;
+  final bool busy, moving, bonus;
   final VoidCallback onRoll;
   const _ThrowPanel({
     required this.game,
     required this.spin,
     required this.busy,
     required this.onRoll,
+    required this.moving,
+    required this.bonus,
   });
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(19),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xff214b3d), TableStyle.deep],
-      ),
-      border: Border.all(color: const Color(0xff65705a)),
-      borderRadius: BorderRadius.circular(19),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text('COWRIE THROW', style: TableStyle.label(TableStyle.gold)),
-            const SizedBox(width: 12),
-            const Expanded(child: Divider(color: Color(0x4dbb9c68))),
-            const SizedBox(width: 8),
-            const Rosette(size: 19, color: Color(0xffc9aa74)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            AnimatedBuilder(
-              animation: spin,
-              builder: (ctx, _) => Cowries(
-                roll: game.lastThrow,
-                motion: spin.value == 1 ? 0 : spin.value,
+  Widget build(BuildContext context) {
+    final score = game.lastThrow?.score;
+    final rolling = busy && !moving;
+    final label = rolling
+        ? 'Throwing cowries...'
+        : moving
+        ? 'Moving a token...'
+        : game.current.isComputer
+        ? 'Computer is thinking...'
+        : game.choosing
+        ? 'Tap a lit token or gold square.'
+        : bonus
+        ? 'Bonus throw · Go again'
+        : game.message.contains('No legal move')
+        ? 'No legal move · Turn passed'
+        : 'Throw to begin your turn.';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      decoration: TableStyle.panel(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text('COWRIE THROW', style: TableStyle.label(TableStyle.gold)),
+              const SizedBox(width: 10),
+              const Expanded(child: Divider(color: TableStyle.line)),
+              const SizedBox(width: 7),
+              const Rosette(size: 14),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AnimatedBuilder(
+                      animation: spin,
+                      builder: (ctx, _) => Cowries(
+                        roll: game.lastThrow,
+                        motion:
+                            MediaQuery.disableAnimationsOf(ctx) ||
+                                spin.value == 1
+                            ? 0
+                            : spin.value,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            const Spacer(),
-            if (game.lastThrow != null)
-              Text(
-                '${game.lastThrow!.score}',
-                style: TableStyle.title(43, TableStyle.gold),
+              AnimatedSwitcher(
+                duration: TableStyle.motion(context),
+                child: Text(
+                  rolling
+                      ? '…'
+                      : score == null
+                      ? '—'
+                      : score == 4
+                      ? 'Chowka · 4'
+                      : score == 8
+                      ? 'Baara · 8'
+                      : '$score',
+                  key: ValueKey((rolling, score, game.stats.throws)),
+                  style: TableStyle.title(25, TableStyle.gold),
+                ),
               ),
-          ],
-        ),
-        if (game.current.isComputer)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                !busy
-                    ? 'Computer is thinking...'
-                    : game.choosing
-                    ? 'Moving a token...'
-                    : 'Throwing cowries...',
-                style: const TextStyle(color: TableStyle.onForest),
-              ),
-            ),
-          )
-        else if (!game.choosing) ...[
+            ],
+          ),
           Semantics(
             liveRegion: true,
-            label: game.message,
-            child: const SizedBox.shrink(),
+            child: AnimatedSwitcher(
+              duration: TableStyle.motion(context, 150),
+              child: Text(
+                bonus && game.current.isComputer && !busy
+                    ? 'Bonus throw · Computer is thinking...'
+                    : label,
+                key: ValueKey(label),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: TableStyle.paper, fontSize: 14),
+              ),
+            ),
           ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: TableButton(
-              busy ? 'Please wait…' : 'Throw shells',
+          if (!game.current.isComputer && !game.choosing && !game.won) ...[
+            const SizedBox(height: 6),
+            TableButton(
+              'Throw Cowries',
               Icons.casino_outlined,
               busy ? null : onRoll,
               gold: true,
             ),
-          ),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

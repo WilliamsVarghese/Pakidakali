@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/wallet.dart';
 import '../services/economy_store.dart';
 import '../utils/style.dart';
+import 'heritage.dart';
 
 class PakidaCoin extends StatelessWidget {
   final double size;
@@ -72,13 +73,24 @@ class CoinBalance extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const PakidaCoin(size: 20),
+            TweenAnimationBuilder<double>(
+              key: ValueKey(balance),
+              tween: Tween(begin: .7, end: 1),
+              duration: TableStyle.motion(context, 450),
+              curve: Curves.easeOutBack,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: const PakidaCoin(size: 21),
+            ),
             const SizedBox(width: 6),
-            Text(
-              '$balance',
-              style: const TextStyle(
-                color: TableStyle.onForest,
-                fontWeight: FontWeight.w600,
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: balance.toDouble()),
+              duration: TableStyle.motion(context, 550),
+              builder: (_, v, _) => Text(
+                '${v.round()}',
+                style: const TextStyle(
+                  color: TableStyle.paper,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -134,37 +146,94 @@ class _DailyClaimState extends State<DailyClaim> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final available = widget.store.wallet.canClaim(DateTime.now());
-    return TextButton.icon(
-      style: TextButton.styleFrom(
-        foregroundColor: TableStyle.gold,
-        disabledForegroundColor: TableStyle.mutedOnForest,
-      ),
-      icon: Icon(
-        available ? Icons.card_giftcard : Icons.check_circle_outline,
-        size: 18,
-      ),
-      label: Text(
-        available
-            ? 'Claim daily gift · +${Wallet.dailyCoins}'
-            : 'Daily gift claimed',
-      ),
-      onPressed: working || !available
-          ? null
-          : () async {
-              setState(() => working = true);
-              final result = await widget.store.claimDaily();
-              if (!context.mounted) return;
-              setState(() => working = false);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(switch (result) {
-                    ShopOutcome.success => '50 Pakida Coins added.',
-                    ShopOutcome.claimed => 'Today’s gift is already claimed.',
-                    _ => 'Could not save the daily gift. Try again.',
-                  }),
+    return AnimatedContainer(
+      duration: TableStyle.motion(context),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: TableStyle.panel(lit: available),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 50,
+            height: 43,
+            child: AnimatedSwitcher(
+              duration: TableStyle.motion(context, 450),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, -.55),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: ScaleTransition(scale: animation, child: child),
                 ),
-              );
-            },
+              ),
+              child: available
+                  ? const Stack(
+                      key: ValueKey('gift'),
+                      children: [
+                        Positioned(
+                          left: 4,
+                          bottom: 3,
+                          child: PakidaCoin(size: 27),
+                        ),
+                        Positioned(
+                          right: 1,
+                          bottom: 4,
+                          child: PakidaCoin(size: 25),
+                        ),
+                        Positioned(
+                          left: 13,
+                          top: 0,
+                          child: PakidaCoin(size: 28),
+                        ),
+                      ],
+                    )
+                  : const Medallion(Icons.check_rounded, size: 37),
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Daily reward', style: TableStyle.title(17)),
+                Text(
+                  available
+                      ? '+${Wallet.dailyCoins} Pakida Coins'
+                      : 'Next gift after midnight',
+                  style: const TextStyle(color: TableStyle.muted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: TableStyle.gold,
+              foregroundColor: TableStyle.deep,
+            ),
+            onPressed: working || !available
+                ? null
+                : () async {
+                    setState(() => working = true);
+                    final result = await widget.store.claimDaily();
+                    if (!context.mounted) return;
+                    setState(() => working = false);
+                    if (result == ShopOutcome.success) return; // The card and balance acknowledge the claim in place.
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(switch (result) {
+                          ShopOutcome.success => '50 Pakida Coins added.',
+                          ShopOutcome.claimed =>
+                            'Today’s gift is already claimed.',
+                          _ => 'Could not save the daily gift. Try again.',
+                        }),
+                      ),
+                    );
+                  },
+            child: Text(available ? 'Claim' : 'Claimed'),
+          ),
+        ],
+      ),
     );
   }
 }

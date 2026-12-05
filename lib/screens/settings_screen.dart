@@ -53,7 +53,8 @@ class SettingsScreen extends StatelessWidget {
               title: const Text('Board theme'),
               subtitle: Text(store.wallet.equipped.title),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.pushNamed(context, '/shop'),
+              onTap: () =>
+                  Navigator.pushNamed(context, '/shop', arguments: 'settings'),
             ),
           ),
           const SizedBox(height: 14),

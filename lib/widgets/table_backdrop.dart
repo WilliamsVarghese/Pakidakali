@@ -17,7 +17,7 @@ class _TableBackdropState extends State<TableBackdrop>
     with SingleTickerProviderStateMixin {
   late final _light = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 20),
+    duration: const Duration(seconds: 5),
   );
 
   @override
@@ -27,8 +27,8 @@ class _TableBackdropState extends State<TableBackdrop>
         !MediaQuery.disableAnimationsOf(context) &&
         TickerMode.valuesOf(context).enabled &&
         (ModalRoute.isCurrentOf(context) ?? true);
-    if (animate && !_light.isAnimating) {
-      _light.repeat();
+    if (animate && !_light.isAnimating && !_light.isCompleted) {
+      _light.forward();
     } else if (!animate) {
       _light.stop();
     }
@@ -61,9 +61,9 @@ class _FeltLight extends CustomPainter {
           center: Alignment(-.48 + .58 * math.sin(t), -.42 + .26 * math.cos(t)),
           radius: 1.18,
           colors: const [
-            Color(0xff336554),
+            Color(0xff254c39),
             TableStyle.forest,
-            Color(0xff0b2823),
+            Color(0xff091d17),
           ],
           stops: const [0, .52, 1],
         ).createShader(area),

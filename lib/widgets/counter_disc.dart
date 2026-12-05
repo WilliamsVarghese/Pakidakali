@@ -6,7 +6,7 @@ class CounterDisc extends StatelessWidget {
   final int seat;
   final double size;
   final int? number;
-  final bool highlighted, flashing;
+  final bool highlighted, flashing, selected;
 
   const CounterDisc({
     super.key,
@@ -15,6 +15,7 @@ class CounterDisc extends StatelessWidget {
     this.number,
     this.highlighted = false,
     this.flashing = false,
+    this.selected = false,
   });
 
   @override
@@ -49,7 +50,15 @@ class CounterDisc extends StatelessWidget {
             width: size,
             height: size * .91,
             decoration: BoxDecoration(
-              color: const Color(0xffffde86),
+              color: flashing
+                  ? const Color(0xfff6ebd5)
+                  : const Color(0xffe6bb6f),
+              border: Border.all(
+                color: selected
+                    ? const Color(0xfffff3cc)
+                    : const Color(0xff8c642d),
+                width: selected ? 1.8 : 1,
+              ),
               borderRadius: BorderRadius.circular(size),
               boxShadow: [
                 BoxShadow(

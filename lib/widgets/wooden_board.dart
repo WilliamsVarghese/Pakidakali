@@ -115,7 +115,9 @@ class WoodenBoard extends StatelessWidget {
               pieces.add(
                 AnimatedPositioned(
                   key: ValueKey('piece-$p-$id'),
-                  duration: Duration(milliseconds: capturedNow ? 450 : 110),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : Duration(milliseconds: capturedNow ? 450 : 110),
                   curve: Curves.easeOutCubic,
                   left: pos.dx * side - hit / 2,
                   top: pos.dy * side - hit / 2,
@@ -132,12 +134,15 @@ class WoodenBoard extends StatelessWidget {
                         child: Center(
                           child: AnimatedScale(
                             scale: chosen ? 1.16 : 1,
-                            duration: const Duration(milliseconds: 130),
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 130),
                             child: CounterDisc(
                               size: diameter * side,
                               seat: player.seat,
                               number: enabled || chosen ? id + 1 : null,
                               highlighted: enabled || chosen,
+                              selected: chosen,
                               flashing: capturedNow,
                             ),
                           ),
@@ -169,6 +174,21 @@ class WoodenBoard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      FractionallySizedBox(
+                        widthFactor: PhotoBoardGeometry.frame.width,
+                        heightFactor: PhotoBoardGeometry.frame.height,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x89070000),
+                                offset: Offset(0, 5),
+                                blurRadius: 8,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       ThemedBoard(style),
                       if (destinations.isNotEmpty)
                         IgnorePointer(

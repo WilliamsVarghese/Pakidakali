@@ -36,7 +36,7 @@ void main() {
     expect(store.loads, 1);
     store.ready.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Play game'), findsOneWidget);
+    expect(find.text('Play Now'), findsOneWidget);
     expect(find.text('Opening the game room'), findsNothing);
   });
 }

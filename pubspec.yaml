@@ -24,9 +24,21 @@ flutter:
   assets:
     - assets/art/
     - assets/audio/
+    - assets/fonts/Cinzel-LICENSE.txt
+    - assets/fonts/Outfit-LICENSE.txt
+    - assets/fonts/NotoSansMalayalam-LICENSE.txt
     - assets/fonts/DMSerifText-LICENSE.txt
     - assets/fonts/Roboto-LICENSE.txt
   fonts:
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/Cinzel.ttf
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit.ttf
+    - family: Noto Sans Malayalam
+      fonts:
+        - asset: assets/fonts/NotoSansMalayalam.ttf
     - family: DM Serif Text
       fonts:
         - asset: assets/fonts/DMSerifText-Regular.ttf

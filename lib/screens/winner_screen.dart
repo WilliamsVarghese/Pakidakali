@@ -9,6 +9,8 @@ import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
 import '../widgets/ornament.dart';
+import '../widgets/heritage.dart';
+import '../widgets/match_figures.dart';
 import '../widgets/counter_disc.dart';
 
 class WinnerScreen extends StatelessWidget {
@@ -22,37 +24,44 @@ class WinnerScreen extends StatelessWidget {
         (match.firstSeat + BoardPath.seats(match.names.length)[match.winner]) %
         4;
     final stats = match.stats;
-    final duration = stats.duration;
-    final elapsed = duration == null
-        ? 'Unavailable'
-        : '${duration.inMinutes}m ${duration.inSeconds.remainder(60)}s';
     return PageShell(
       action: ListenableBuilder(
         listenable: store,
         builder: (_, _) => CoinBalance(store.wallet.balance),
       ),
       title: 'Game complete',
+      onForest: true,
+      width: 560,
       back: () => openHome(context),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 35),
-        decoration: BoxDecoration(
-          color: TableStyle.deep,
-          borderRadius: BorderRadius.circular(24),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: TableStyle.panel(lit: true),
+
         child: Column(
           children: [
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 1650),
+              duration: TableStyle.motion(context, 1650),
               builder: (context, t, _) => CustomPaint(
                 painter: _Petals(t),
                 child: SizedBox(
                   width: 220,
-                  height: 150,
+                  height: 115,
                   child: Center(
                     child: Transform.scale(
                       scale: .65 + .35 * Curves.easeOutBack.transform(t),
-                      child: const Rosette(size: 78),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const Rosette(size: 102),
+                          Medallion(
+                            cpuWon
+                                ? Icons.shield_outlined
+                                : Icons.emoji_events_outlined,
+                            size: 55,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -120,37 +129,14 @@ class WinnerScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 28),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 20,
-              runSpacing: 12,
-              children: [
-                for (final stat in [
-                  (
-                    'Mode',
-                    match.vsComputer ? 'Player vs Computer' : 'Pass & Play',
-                  ),
-                  if (match.vsComputer) ('Difficulty', match.difficulty.label),
-                  ('Match duration', elapsed),
-                  ('Throws', '${stats.throws}'),
-                  ('Moves', '${stats.moves}'),
-                  ('Captures', '${stats.captures}'),
-                ])
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(stat.$1, style: TableStyle.label(TableStyle.gold)),
-                      Text(
-                        stat.$2,
-                        style: const TextStyle(
-                          color: TableStyle.paper,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
+            Text(
+              match.vsComputer
+                  ? 'Vs Computer · ${match.difficulty.label}'
+                  : 'Pass & Play',
+              style: TableStyle.label(TableStyle.gold),
             ),
+            const SizedBox(height: 12),
+            MatchFigures(match),
             if (stats.startedAt == null)
               const Padding(
                 padding: EdgeInsets.only(top: 12),

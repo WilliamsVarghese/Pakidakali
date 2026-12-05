@@ -10,6 +10,7 @@ import 'screens/profile_screen.dart';
 import 'screens/rules_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/shop_screen.dart';
+import 'screens/stats_screen.dart';
 import 'screens/setup_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/winner_screen.dart';
@@ -19,7 +20,13 @@ import 'utils/style.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
-    for (final font in ['DMSerifText', 'Roboto']) {
+    for (final font in [
+      'DMSerifText',
+      'Roboto',
+      'Cinzel',
+      'Outfit',
+      'NotoSansMalayalam',
+    ]) {
       yield LicenseEntryWithLineBreaks([
         font,
       ], await rootBundle.loadString('assets/fonts/$font-LICENSE.txt'));
@@ -28,9 +35,9 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: TableStyle.paper,
-      systemNavigationBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: TableStyle.deep,
+      systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
   runApp(ChowkaBaraApp(store: TableStore()));
@@ -77,6 +84,7 @@ class _ChowkaBaraAppState extends State<ChowkaBaraApp>
       ],
       routes: {
         '/home': (_) => HomeScreen(store),
+        '/stats': (_) => StatsScreen(store),
         '/shop': (_) => ShopScreen(store),
         '/profile': (_) => ProfileScreen(store),
         '/modes': (_) => const ModeScreen(),

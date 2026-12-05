@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
+import '../widgets/heritage.dart';
+import '../widgets/pakida_coin.dart';
 
 class ProfileScreen extends StatefulWidget {
   final TableStore store;
@@ -44,25 +46,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) => PageShell(
     title: 'Player profile',
+    section: '/profile',
+    onForest: true,
+    action: CoinBalance(widget.store.wallet.balance),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Your profile', style: TableStyle.title(39)),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: TableStyle.panel(lit: true),
+          child: Column(
+            children: [
+              const Medallion(Icons.person_outline_rounded, size: 64),
+              const SizedBox(height: 10),
+              Text(
+                widget.store.profileName.isEmpty
+                    ? 'Guest player'
+                    : widget.store.profileName,
+                style: TableStyle.title(26),
+              ),
+              Text(
+                '${widget.store.wallet.owned.length} of 6 boards owned',
+                style: const TextStyle(color: TableStyle.muted),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 18),
+        const SectionHeading('PLAYER DETAILS'),
+        const SizedBox(height: 10),
         PaperCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const CircleAvatar(
-                radius: 27,
-                backgroundColor: TableStyle.forest,
-                child: Icon(
-                  Icons.person_outline_rounded,
-                  color: TableStyle.gold,
-                  size: 31,
-                ),
-              ),
-              const SizedBox(height: 18),
               TextField(
                 controller: name,
                 maxLength: 24,
@@ -81,7 +98,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        TableButton('Save profile', Icons.check_rounded, saving ? null : save),
+        TableButton(
+          'Save profile',
+          Icons.check_rounded,
+          saving ? null : save,
+          gold: true,
+        ),
       ],
     ),
   );

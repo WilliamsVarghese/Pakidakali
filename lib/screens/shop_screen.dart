@@ -5,6 +5,7 @@ import '../services/economy_store.dart';
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
+import '../widgets/heritage.dart';
 import '../widgets/pakida_coin.dart';
 import '../widgets/themed_board.dart';
 
@@ -17,7 +18,10 @@ class ShopScreen extends StatelessWidget {
     builder: (context, _) => PageShell(
       title: 'Board Shop',
       onForest: true,
-      width: 1140,
+      width: 840,
+      section: ModalRoute.of(context)?.settings.arguments == 'settings'
+          ? null
+          : '/shop',
       action: CoinBalance(store.wallet.balance),
       child: LayoutBuilder(
         builder: (context, box) {
@@ -28,15 +32,55 @@ class ShopScreen extends StatelessWidget {
               : 2;
           const gap = 12.0;
           final width = (box.maxWidth - gap * (columns - 1)) / columns;
-          return Wrap(
-            spacing: gap,
-            runSpacing: 16,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final board in BoardStyle.values)
-                SizedBox(
-                  width: width,
-                  child: _BoardCard(store, board, key: ValueKey(board.id)),
+              Container(
+                decoration: TableStyle.panel(lit: true),
+                padding: const EdgeInsets.fromLTRB(10, 6, 15, 6),
+                child: Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: box.maxWidth < 500 ? 90 : 135,
+                      child: ThemedBoard(store.wallet.equipped),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'EQUIPPED BOARD',
+                            style: TableStyle.label(TableStyle.gold),
+                          ),
+                          Text(
+                            store.wallet.equipped.title,
+                            style: TableStyle.title(24),
+                          ),
+                          Text(
+                            '${store.wallet.owned.length} of ${BoardStyle.values.length} owned',
+                            style: const TextStyle(color: TableStyle.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+              const SizedBox(height: 18),
+              const SectionHeading('BOARD COLLECTION'),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: gap,
+                runSpacing: 16,
+                children: [
+                  for (final board in BoardStyle.values)
+                    SizedBox(
+                      width: width,
+                      child: _BoardCard(store, board, key: ValueKey(board.id)),
+                    ),
+                ],
+              ),
             ],
           );
         },
@@ -96,6 +140,7 @@ class _BoardCardState extends State<_BoardCard> {
             '${board.title} unlocked',
             'Use this board for your next game?',
             'Equip now',
+            artwork: SizedBox.square(dimension: 110, child: ThemedBoard(board)),
           );
           if (equipNow && mounted) {
             final outcome = await widget.store.equip(board);
@@ -178,7 +223,7 @@ class _BoardCardState extends State<_BoardCard> {
         ? 'Owned'
         : 'Locked';
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 240),
+      duration: TableStyle.motion(context),
       decoration: BoxDecoration(
         color: TableStyle.deep,
         borderRadius: BorderRadius.circular(14),
@@ -201,8 +246,14 @@ class _BoardCardState extends State<_BoardCard> {
                   fit: StackFit.expand,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: ThemedBoard(board),
+                      padding: const EdgeInsets.all(7),
+                      child: Transform.scale(
+                        scale: 1.12,
+                        child: ThemedBoard(board),
+                      ),
+                    ),
+                    const IgnorePointer(
+                      child: CustomPaint(painter: BrassCorners()),
                     ),
                     const Positioned(
                       right: 6,

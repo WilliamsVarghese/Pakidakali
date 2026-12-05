@@ -1,262 +1,345 @@
-import 'package:flutter/services.dart';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../services/table_store.dart';
 import '../utils/style.dart';
 import '../widgets/chrome.dart';
+import '../widgets/counter_disc.dart';
+import '../widgets/heritage.dart';
 import '../widgets/pakida_coin.dart';
-import '../widgets/ornament.dart';
+import '../widgets/table_backdrop.dart';
+import '../widgets/themed_board.dart';
+import '../models/board_style.dart';
 
 class HomeScreen extends StatelessWidget {
   final TableStore store;
   const HomeScreen(this.store, {super.key});
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
-    builder: (context, _) => AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: TableStyle.deep,
-      ),
-      child: Scaffold(
-        backgroundColor: TableStyle.deep,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1190),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        RoundAction(
-                          Icons.person_outline_rounded,
-                          'Player profile',
-                          () => Navigator.pushNamed(context, '/profile'),
-                          onForest: true,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            store.profileName.isEmpty
-                                ? 'Player profile'
-                                : store.profileName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TableStyle.title(24, TableStyle.onForest),
+    builder: (context, _) => Scaffold(
+      backgroundColor: TableStyle.deep,
+      bottomNavigationBar: const HeritageNav('/home'),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const TableBackdrop(),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 780),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 9, 10, 9),
+                      child: Row(
+                        children: [
+                          Tooltip(
+                            message: 'Player profile',
+                            child: InkWell(
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/profile'),
+                              child: const Medallion(
+                                Icons.person_outline_rounded,
+                                size: 42,
+                              ),
+                            ),
                           ),
-                        ),
-                        CoinBalance(store.wallet.balance),
-                        const SizedBox(width: 6),
-                        RoundAction(
-                          Icons.settings_outlined,
-                          'Settings',
-                          () => Navigator.pushNamed(context, '/settings'),
-                          onForest: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const Divider(height: 1, color: TableStyle.forestLine),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final narrow = box.maxWidth < 720;
-                    return SingleChildScrollView(
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1190),
-                          child: Column(
-                            children: [
-                              if (narrow) ...[
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: (box.maxHeight * .55)
-                                      .clamp(210.0, 490.0)
-                                      .toDouble(),
-                                  child: const _HeroArt(narrow: true),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'PLAYER PROFILE',
+                                  style: TableStyle.label(TableStyle.gold)
+                                      .copyWith(fontSize: 9),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    24,
-                                    14,
-                                    24,
-                                    30,
-                                  ),
-                                  child: _HeroCopy(store, narrow: true),
-                                ),
-                              ] else
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minHeight: box.maxHeight
-                                        .clamp(460.0, 780.0)
-                                        .toDouble(),
-                                  ),
-                                  child: IntrinsicHeight(
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Expanded(
-                                          flex: 9,
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 38,
-                                            ),
-                                            child: _HeroCopy(
-                                              store,
-                                              narrow: false,
-                                            ),
-                                          ),
-                                        ),
-                                        const Expanded(
-                                          flex: 12,
-                                          child: _HeroArt(narrow: false),
-                                        ),
-                                      ],
-                                    ),
+                                Text(
+                                  store.profileName.isEmpty
+                                      ? 'Guest player'
+                                      : store.profileName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                    color: TableStyle.paper,
                                   ),
                                 ),
-                              if (store.saveFailed || store.economyUnavailable)
-                                const Padding(
-                                  padding: EdgeInsets.all(16),
-                                  child: Text(
-                                    'Device storage is unavailable. Preferences and results may be unavailable.',
-                                    style: TextStyle(
-                                      color: TableStyle.onForest,
-                                    ),
-                                  ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
+                          CoinBalance(store.wallet.balance),
+                          IconButton(
+                            tooltip: 'Settings',
+                            icon: const Icon(
+                              Icons.settings_outlined,
+                              color: TableStyle.gold,
+                            ),
+                            onPressed: () =>
+                                Navigator.pushNamed(context, '/settings'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1, color: TableStyle.line),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const _HeroTable(),
+                            const SizedBox(height: 12),
+                            const SectionHeading('GAME MODES'),
+                            const SizedBox(height: 7),
+                            const ModeCards(),
+                            const SizedBox(height: 12),
+                            DailyClaim(store),
+                            const SizedBox(height: 12),
+                            _ShopShelf(store.wallet.equipped),
+                            if (store.lastResult != null)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: () =>
+                                      Navigator.pushNamed(context, '/winner'),
+                                  icon: const Icon(
+                                    Icons.emoji_events_outlined,
+                                    size: 16,
+                                  ),
+                                  label: const Text('View result'),
+                                ),
+                              ),
+                            if (store.saveFailed || store.economyUnavailable)
+                              const Text(
+                                'Device storage is unavailable. Preferences and results may be unavailable.',
+                              ),
+                          ],
                         ),
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     ),
   );
 }
 
-class _HeroArt extends StatelessWidget {
-  final bool narrow;
-  const _HeroArt({required this.narrow});
+class _HeroTable extends StatelessWidget {
+  const _HeroTable();
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      Image.asset(
-        'assets/art/table.png',
-        fit: BoxFit.cover,
-        alignment: const Alignment(0, .1),
-        semanticLabel: 'Polished wooden Pakidakali board with brass inlay and cowrie shells',
-      ),
-      DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: narrow ? Alignment.bottomCenter : Alignment.centerLeft,
-            end: narrow ? Alignment.topCenter : Alignment.centerRight,
-            colors: const [TableStyle.deep, Color(0x00102f29)],
-            stops: [0, narrow ? 0.18 : .19],
-          ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final height = (MediaQuery.sizeOf(context).height * .405).clamp(
+        270.0,
+        450.0,
+      );
+      return Container(
+        height: height,
+        decoration: TableStyle.panel(lit: true),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/art/table.png',
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, .15),
+              semanticLabel: 'Handcrafted Pakidakali board on green felt',
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xf1092119),
+                    Color(0xa5092119),
+                    Color(0x00092119),
+                    Color(0x10092119),
+                    Color(0xed092119),
+                  ],
+                  stops: [0, .19, .42, .67, 1],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 13,
+              left: 16,
+              right: 16,
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(
+                        width: 24,
+                        child: Divider(color: TableStyle.gold),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'പകിടകളി',
+                        style: const TextStyle(
+                          fontFamily: 'Noto Sans Malayalam',
+                          fontSize: 17,
+                          color: TableStyle.gold,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const SizedBox(
+                        width: 24,
+                        child: Divider(color: TableStyle.gold),
+                      ),
+                    ],
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'PAKIDAKALI',
+                      style:
+                          TableStyle.title(
+                            box.maxWidth > 530 ? 64 : 43,
+                            TableStyle.paper,
+                          ).copyWith(
+                            letterSpacing: 1.7,
+                            shadows: const [
+                              Shadow(color: Colors.black, blurRadius: 12),
+                            ],
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              bottom: 61,
+              right: 12,
+              child: ExcludeSemantics(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: TableStyle.motion(context, 1500),
+                  builder: (_, t, _) => Transform.translate(
+                    offset: Offset(0, -4 * math.sin(t * math.pi)),
+                    child: Transform.rotate(
+                      angle: .18 * t,
+                      child: const CounterDisc(size: 30, seat: 0),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 12,
+              left: 30,
+              right: 30,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 350),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: TableButton(
+                      'Play Now',
+                      Icons.play_arrow_rounded,
+                      () => Navigator.pushNamed(context, '/modes'),
+                      gold: true,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const IgnorePointer(child: CustomPaint(painter: BrassCorners())),
+          ],
         ),
-      ),
-    ],
+      );
+    },
   );
 }
 
-class _HeroCopy extends StatelessWidget {
-  final TableStore store;
-  final bool narrow;
-  const _HeroCopy(this.store, {required this.narrow});
+class _ShopShelf extends StatelessWidget {
+  final BoardStyle equipped;
+  const _ShopShelf(this.equipped);
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    mainAxisAlignment: MainAxisAlignment.center,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xff2e231b),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+      side: const BorderSide(color: TableStyle.brass),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => Navigator.pushNamed(context, '/shop'),
+      child: Stack(
         children: [
-          const Rosette(size: 18),
-          const SizedBox(width: 9),
-          Flexible(
-            child: Text(
-              'TRADITIONAL INDIAN BOARD GAME',
-              style: TableStyle.label(TableStyle.gold)
-                  .copyWith(fontSize: narrow ? 9 : 10, letterSpacing: 1.45),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: .30,
+                child: Image.asset('assets/art/walnut.jpg', fit: BoxFit.cover),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Board Shop', style: TableStyle.title(23)),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Equipped · ${equipped.title}',
+                        style: const TextStyle(
+                          color: TableStyle.paper,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: 83,
+                  height: 68,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned(
+                        left: 3,
+                        child: Transform.rotate(
+                          angle: -.18,
+                          child: const SizedBox.square(
+                            dimension: 58,
+                            child: ThemedBoard(BoardStyle.marble),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        child: Transform.rotate(
+                          angle: .13,
+                          child: SizedBox.square(
+                            dimension: 62,
+                            child: ThemedBoard(equipped),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: TableStyle.gold),
+              ],
             ),
           ),
         ],
       ),
-      SizedBox(height: narrow ? 8 : 17),
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Text(
-          'Pakidakali',
-          style: TableStyle.title(
-            narrow ? 46 : 77,
-            const Color(0xfffff6df),
-          ).copyWith(height: .97),
-        ),
-      ),
-      SizedBox(height: narrow ? 8 : 16),
-      const Text(
-        'Cast the cowries and race your four tokens to the lotus.',
-        style: TextStyle(color: Color(0xffd6dfcf), fontSize: 16, height: 1.45),
-      ),
-      SizedBox(height: narrow ? 18 : 24),
-      Text(
-        'Pass & Play  ·  Offline computer opponents',
-        style: TableStyle.label(TableStyle.mutedOnForest),
-      ),
-      const SizedBox(height: 16),
-      SizedBox(
-        width: narrow ? double.infinity : 240,
-        child: TableButton(
-          'Play game',
-          Icons.play_arrow_rounded,
-          () => Navigator.pushNamed(context, '/modes'),
-          gold: true,
-        ),
-      ),
-      const SizedBox(height: 8),
-      SizedBox(
-        width: narrow ? double.infinity : 240,
-        child: OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: TableStyle.gold,
-            side: const BorderSide(color: TableStyle.gold),
-            minimumSize: const Size(0, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          onPressed: () => Navigator.pushNamed(context, '/shop'),
-          icon: const Icon(Icons.storefront_outlined),
-          label: const Text('Board Shop'),
-        ),
-      ),
-      DailyClaim(store),
-      if (store.lastResult != null)
-        TextButton.icon(
-          onPressed: () => Navigator.pushNamed(context, '/winner'),
-          icon: const Icon(Icons.emoji_events_outlined),
-          label: const Text('View result'),
-          style: TextButton.styleFrom(foregroundColor: TableStyle.onForest),
-        ),
-    ],
+    ),
   );
 }

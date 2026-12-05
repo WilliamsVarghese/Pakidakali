@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/style.dart';
 import 'ornament.dart';
+import 'heritage.dart';
 import 'table_backdrop.dart';
 
-class TableButton extends StatelessWidget {
+class TableButton extends StatefulWidget {
   final String text;
   final IconData icon;
   final VoidCallback? onPressed;
@@ -18,18 +19,64 @@ class TableButton extends StatelessWidget {
     this.gold = false,
   });
   @override
-  Widget build(BuildContext context) => FilledButton.icon(
-    onPressed: onPressed,
-    style: FilledButton.styleFrom(
-      backgroundColor: gold ? TableStyle.gold : TableStyle.forest,
-      foregroundColor: gold ? TableStyle.deep : Colors.white,
-      minimumSize: const Size(130, 52),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-    ),
-    icon: Icon(icon, size: 21),
-    label: Text(text),
-  );
+  State<TableButton> createState() => _TableButtonState();
+}
+
+class _TableButtonState extends State<TableButton> {
+  bool down = false;
+  @override
+  Widget build(BuildContext context) {
+    final gold = widget.gold;
+    return Listener(
+      onPointerDown: (_) => setState(() => down = true),
+      onPointerCancel: (_) => setState(() => down = false),
+      onPointerUp: (_) => setState(() => down = false),
+      child: AnimatedScale(
+        scale: down && widget.onPressed != null ? .975 : 1,
+        duration: TableStyle.motion(context, 110),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: gold
+                ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xfff6dba0),
+                      TableStyle.gold,
+                      Color(0xffc69953),
+                    ],
+                  )
+                : null,
+            color: gold ? null : TableStyle.forest,
+            boxShadow: TableStyle.shadow,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(
+              color: gold ? const Color(0xfff7dfa5) : TableStyle.forestLine,
+            ),
+          ),
+          child: FilledButton.icon(
+            onPressed: widget.onPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              foregroundColor: gold ? TableStyle.deep : TableStyle.paper,
+              minimumSize: const Size(90, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
+              ),
+              textStyle: const TextStyle(
+                fontFamily: 'Outfit',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            icon: Icon(widget.icon, size: 20),
+            label: Text(widget.text),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class RoundAction extends StatelessWidget {
@@ -50,7 +97,7 @@ class RoundAction extends StatelessWidget {
     onPressed: onTap,
     icon: Icon(icon, size: 20),
     style: IconButton.styleFrom(
-      foregroundColor: onForest ? TableStyle.onForest : TableStyle.forest,
+      foregroundColor: TableStyle.onForest,
       side: BorderSide(
         color: onForest ? TableStyle.forestLine : TableStyle.line,
       ),
@@ -66,11 +113,19 @@ class PageShell extends StatelessWidget {
   final Widget? action;
   final VoidCallback? back;
   final bool onForest;
+  final String? section;
+  final IconData backIcon;
+  final String backLabel;
+  final EdgeInsets padding;
   const PageShell({
     super.key,
     required this.title,
     required this.child,
     this.width = 640,
+    this.section,
+    this.backIcon = Icons.arrow_back_rounded,
+    this.backLabel = 'Back',
+    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 20),
     this.action,
     this.back,
     this.onForest = false,
@@ -78,6 +133,7 @@ class PageShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final page = Scaffold(
+      bottomNavigationBar: section == null ? null : HeritageNav(section!),
       backgroundColor: onForest ? TableStyle.forest : null,
       body: Stack(
         fit: StackFit.expand,
@@ -107,8 +163,8 @@ class PageShell extends StatelessWidget {
                         child: Row(
                           children: [
                             RoundAction(
-                              Icons.arrow_back_rounded,
-                              'Back',
+                              backIcon,
+                              backLabel,
                               back ?? () => Navigator.pop(context),
                               onForest: onForest,
                             ),
@@ -137,7 +193,7 @@ class PageShell extends StatelessWidget {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(18, 24, 18, 32),
+                    padding: padding,
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: width),
@@ -190,12 +246,28 @@ Future<bool> confirmAction(
   BuildContext context,
   String title,
   String message,
-  String action,
-) async =>
+  String action, {
+  Widget? artwork,
+}) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(title, style: TableStyle.title(27)),
+        backgroundColor: TableStyle.deep,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: TableStyle.brass),
+        ),
+        icon: artwork == null
+            ? const Rosette(size: 32)
+            : TweenAnimationBuilder<double>(
+                tween: Tween(begin: .65, end: 1),
+                duration: TableStyle.motion(ctx, 480),
+                curve: Curves.easeOutBack,
+                builder: (_, v, child) =>
+                    Transform.scale(scale: v, child: child),
+                child: Center(heightFactor: 1, child: artwork),
+              ),
+        title: Text(title, style: TableStyle.title(24, TableStyle.gold)),
         content: Text(message),
         actions: [
           TextButton(

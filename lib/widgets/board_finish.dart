@@ -38,6 +38,13 @@ class _MoveHints extends CustomPainter {
     for (final cell in destinations) {
       final contour = PhotoBoardGeometry.bounds(cell, inset: .055);
       canvas.drawRect(contour, Paint()..color = const Color(0x32fff3a9));
+      canvas.drawRect(
+        contour,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .009
+          ..color = const Color(0xa03d301a),
+      );
       canvas.drawRect(contour, edge);
     }
     canvas.restore();

@@ -39,7 +39,7 @@ class RulesScreen extends StatelessWidget {
                       '${ShellThrow(mask).score} ${mask == 1 ? 'step' : 'steps'}',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: TableStyle.forest,
+                        color: TableStyle.gold,
                       ),
                     ),
                   ],

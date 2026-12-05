@@ -13,8 +13,8 @@ class Cowries extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: roll == null ? 'Four cowrie shells' : 'Shell score ${roll!.score}',
     child: SizedBox(
-      width: 144,
-      height: 52,
+      width: 170,
+      height: 60,
       child: CustomPaint(painter: _ShellPainter(roll, motion)),
     ),
   );
@@ -26,6 +26,8 @@ class _ShellPainter extends CustomPainter {
   _ShellPainter(this.roll, this.motion);
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 144, size.height / 52);
     for (var i = 0; i < 4; i++) {
       final phase = motion * math.pi * 2;
       final lift = math.sin(motion * math.pi);
@@ -87,6 +89,7 @@ class _ShellPainter extends CustomPainter {
       }
       canvas.restore();
     }
+    canvas.restore();
   }
 
   @override
